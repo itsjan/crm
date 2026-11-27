@@ -1,14 +1,14 @@
 <template>
-  <div class="h-full w-full" :class="{ 'crm-raised-card': item.type !== 'spacer' }">
+  <div class="h-full w-full">
     <div
       v-if="item.type == 'number_chart'"
-      class="flex h-full w-full overflow-hidden cursor-pointer"
+      class="flex h-full w-full cursor-pointer"
     >
       <Tooltip :text="__(item.data.tooltip)">
         <NumberCard
           v-if="item.data"
           :key="index"
-          class="h-full"
+          class="crm-raised-card h-full"
           v-bind="numberCardProps"
         />
       </Tooltip>
@@ -20,14 +20,14 @@
     >
       {{ editing ? __('Spacer') : '' }}
     </div>
-    <ChartCard v-else-if="item.type == 'axis_chart'" class="h-full">
+    <ChartCard v-else-if="item.type == 'axis_chart'" class="crm-raised-card h-full">
       <component
         :is="axisChart.component"
         v-if="item.data"
         v-bind="axisChart.props"
       />
     </ChartCard>
-    <ChartCard v-else-if="item.type == 'donut_chart'" class="h-full">
+    <ChartCard v-else-if="item.type == 'donut_chart'" class="crm-raised-card h-full">
       <DonutChart v-if="item.data" v-bind="donutChartProps" />
     </ChartCard>
   </div>
