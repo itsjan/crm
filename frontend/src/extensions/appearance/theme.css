@@ -116,11 +116,21 @@ html:root .font-sans { font-family: var(--crm-body-family); }
   box-shadow: inset 0 0 0 1px var(--crm-edge);
 }
 
-:root:not([data-theme='dark']) .crm-theme-main .overflow-x-auto a.flex.flex-col:not(.bg-surface-gray-2) {
-  background: rgb(246 251 255 / 30%);
+:root:not([data-theme='dark']) .crm-list-row {
+  border-radius: 0;
 }
-
-:root:not([data-theme='dark']) .crm-theme-main .overflow-x-auto a.flex.flex-col:hover {
+:root:not([data-theme='dark']) .crm-list-row:first-child {
+  border-start-start-radius: 12px;
+  border-start-end-radius: 12px;
+}
+:root:not([data-theme='dark']) .crm-list-row:last-child {
+  border-end-start-radius: 12px;
+  border-end-end-radius: 12px;
+}
+:root:not([data-theme='dark']) .crm-list-row:not(.bg-surface-gray-2) {
+  background: rgb(255 255 255 / 44%);
+}
+:root:not([data-theme='dark']) .crm-list-row:not(.bg-surface-gray-2):hover {
   background: var(--crm-glass);
 }
 
@@ -282,10 +292,11 @@ html:root .font-sans { font-family: var(--crm-body-family); }
   text-align: center;
 }
 
-:root:not([data-theme='dark']) :where(.crm-theme-main, [role='dialog']) button:is(.bg-surface-gray-10, .bg-surface-gray-2, .bg-surface-red-2, .bg-surface-base):not(:disabled) {
+/* Full-row actions use [all:unset] so selection and corners are painted by the row. */
+:root:not([data-theme='dark']) :where(.crm-theme-main, [role='dialog']) button:is(.bg-surface-gray-10, .bg-surface-gray-2, .bg-surface-red-2, .bg-surface-base):not(:disabled):where(:not([class~='[all:unset]'])) {
   box-shadow: var(--crm-raised);
 }
-:root:not([data-theme='dark']) :where(.crm-theme-main, [role='dialog']) button:is(.bg-surface-gray-10, .bg-surface-gray-2, .bg-surface-red-2, .bg-surface-base):not(:disabled):active {
+:root:not([data-theme='dark']) :where(.crm-theme-main, [role='dialog']) button:is(.bg-surface-gray-10, .bg-surface-gray-2, .bg-surface-red-2, .bg-surface-base):not(:disabled):where(:not([class~='[all:unset]'])):active {
   box-shadow: var(--crm-pressed);
 }
 :root:not([data-theme='dark']) :is(input, textarea)[data-slot='control']:not(:disabled):not(.bg-transparent) {
@@ -455,11 +466,11 @@ html:root button[role='switch'][data-slot='control']:disabled { opacity: .5; }
   background: var(--crm-button-dark);
   box-shadow: inset 0 2px 4px #0005, 0 1px 0 white;
 }
-:root:not([data-theme='dark']) :is(button, a).inline-flex.justify-center.bg-surface-gray-2:not(:disabled) {
+:root:not([data-theme='dark']) :is(button, a).inline-flex.justify-center.bg-surface-gray-2:not(:disabled):where(:not([class~='[all:unset]'])) {
   background: var(--crm-material);
   box-shadow: var(--crm-raised);
 }
-:root:not([data-theme='dark']) :is(button, a).inline-flex.justify-center.bg-surface-gray-2:not(:disabled):active {
+:root:not([data-theme='dark']) :is(button, a).inline-flex.justify-center.bg-surface-gray-2:not(:disabled):where(:not([class~='[all:unset]'])):active {
   background: var(--crm-well);
   box-shadow: var(--crm-inset);
 }
