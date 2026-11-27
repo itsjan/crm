@@ -293,10 +293,10 @@ html:root .font-sans { font-family: var(--crm-body-family); }
 }
 
 /* Full-row actions use [all:unset] so selection and corners are painted by the row. */
-:root:not([data-theme='dark']) :where(.crm-theme-main, [role='dialog']) button:is(.bg-surface-gray-10, .bg-surface-gray-2, .bg-surface-red-2, .bg-surface-base):not(:disabled):where(:not([class~='[all:unset]'])) {
+:root:not([data-theme='dark']) :where(.crm-theme-main, [role='dialog']) button:is(.bg-surface-gray-10, .bg-surface-gray-2, .bg-surface-red-2, .bg-surface-base):not(:disabled):where(:not([role='switch'], [class~='[all:unset]'])) {
   box-shadow: var(--crm-raised);
 }
-:root:not([data-theme='dark']) :where(.crm-theme-main, [role='dialog']) button:is(.bg-surface-gray-10, .bg-surface-gray-2, .bg-surface-red-2, .bg-surface-base):not(:disabled):where(:not([class~='[all:unset]'])):active {
+:root:not([data-theme='dark']) :where(.crm-theme-main, [role='dialog']) button:is(.bg-surface-gray-10, .bg-surface-gray-2, .bg-surface-red-2, .bg-surface-base):not(:disabled):where(:not([role='switch'], [class~='[all:unset]'])):active {
   box-shadow: var(--crm-pressed);
 }
 :root:not([data-theme='dark']) :is(input, textarea)[data-slot='control']:not(:disabled):not(.bg-transparent) {
@@ -336,16 +336,17 @@ html:root .font-sans { font-family: var(--crm-body-family); }
   }
 }
 
-/* Keep the Reka switch's native hit target and state; draw the track and thumb. */
+/* The switch uses the tab strip's recessed track and raised movable surface. */
 :root {
-  --crm-switch-off: oklch(.79 .012 245);
   --crm-switch-on: oklch(.46 calc(.11 * var(--crm-chroma)) var(--crm-hue));
-  --crm-switch-outline: oklch(.54 .017 245);
-  --crm-knob: linear-gradient(155deg, #fff 12%, #fafcfd 59%, #dce3e8);
+  --crm-switch-off: var(--crm-well);
+  --crm-switch-track-on: color-mix(in oklab, var(--crm-well) 58%, var(--crm-switch-on));
+  --crm-switch-outline: color-mix(in oklab, var(--ink-gray-5) 80%, var(--crm-well));
 }
 :root[data-theme='dark'] {
   --crm-switch-off: #4b535c;
   --crm-switch-on: oklch(.57 calc(.12 * var(--crm-chroma)) var(--crm-hue));
+  --crm-switch-track-on: var(--crm-switch-on);
   --crm-switch-outline: #71808a;
 }
 html:root button[role='switch'][data-slot='control'] {
@@ -359,14 +360,13 @@ html:root button[role='switch'][data-slot='control'] {
   padding: 0;
   border: 1px solid var(--crm-switch-outline);
   border-radius: 100px;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--crm-switch-off), black 9%), var(--crm-switch-off));
-  box-shadow: inset 0 2px 3px #192a3a38, 0 1px 0 #ffffff8c;
+  background: var(--crm-switch-off);
+  box-shadow: var(--crm-inset, inset 1px 2px 4px #0006);
 }
 html:root button[role='switch'][data-slot='control'][data-size='xs'] { --track-w: 32px; --track-h: 18px; }
 html:root button[role='switch'][data-slot='control'][data-size='md'] { --track-w: 44px; --track-h: 26px; }
 html:root button[role='switch'][data-slot='control'][aria-checked='true'] {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--crm-switch-on), black 12%), var(--crm-switch-on));
-  border-color: color-mix(in srgb, var(--crm-switch-on), black 21%);
+  background: var(--crm-switch-track-on);
 }
 html:root button[role='switch'][data-slot='control'] > span {
   position: absolute;
@@ -378,8 +378,9 @@ html:root button[role='switch'][data-slot='control'] > span {
   block-size: calc(var(--track-h) - 2px - 2 * var(--knob-inset));
   transform: none;
   border-radius: 50%;
-  background: var(--crm-knob);
-  box-shadow: inset 0 1px 0 white, 0 1px 3px #14253870;
+  border: 1px solid var(--crm-edge, #ffffff96);
+  background: var(--crm-material, linear-gradient(145deg, #fff, #dce3e8));
+  box-shadow: var(--crm-raised, inset 0 1px 0 white, 0 1px 3px #0006);
   transition: inset-inline-start 145ms ease-out;
 }
 html:root button[role='switch'][data-slot='control'][aria-checked='true'] > span {
@@ -394,9 +395,9 @@ html:root button[role='switch'][data-slot='control'][aria-checked='true'] > span
   transform: translateY(-1px) rotate(-45deg);
   direction: ltr;
 }
-html:root button[role='switch'][data-slot='control']:focus-visible {
-  outline: 2px solid var(--ink-gray-8);
-  outline-offset: 3px;
+html:root button[role='switch'][data-slot='control']:focus-visible:where(:not([class~='focus:outline-none'])) {
+  outline: var(--focus-outline-default);
+  outline-offset: -2px;
 }
 html:root button[role='switch'][data-slot='control']:disabled { opacity: .5; }
 @media (prefers-reduced-motion: reduce) {
@@ -405,6 +406,8 @@ html:root button[role='switch'][data-slot='control']:disabled { opacity: .5; }
 @media (forced-colors: active) {
   html:root button[role='switch'][data-slot='control'] { border-color: ButtonText; }
   html:root button[role='switch'][data-slot='control'] > span { background: ButtonText; }
+  html:root button[role='switch'][data-slot='control'][aria-checked='true'] > span::after { border-color: ButtonFace; }
+  html:root button[role='switch'][data-slot='control']:focus-visible { outline-color: Highlight; }
 }
 
 /* A portaled dialog lives under body, outside the CRM layout. */
