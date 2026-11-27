@@ -45,5 +45,18 @@ export const useAccentStore = defineStore('crm-accent', () => {
     onCleanup(() => document.documentElement.classList.remove(className))
   })
 
-  return { accent, activeColor, palette, activePalette }
+  const backdrop = useStorage(
+    computed(() => `crm:backdrop:${session.user || 'Guest'}:${activePalette.value.id}`),
+    'light', undefined, { writeDefaults: false },
+  )
+  watchEffect(() => {
+    document.documentElement.dataset.crmBackdrop = backdrop.value
+  })
+
+  function selectStudioAccent(id) {
+    accent.value = id
+    palette.value = 'studio'
+  }
+
+  return { accent, activeColor, palette, activePalette, backdrop, selectStudioAccent }
 })

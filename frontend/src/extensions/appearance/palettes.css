@@ -54,6 +54,7 @@
   --palette-pale: #dae4e0;
 }
 
+:root[data-theme='dark'] .crm-backdrop-picker { display: none; }
 .crm-palette-picker { min-inline-size: 0; }
 .crm-palette-options {
   display: grid;
@@ -148,14 +149,24 @@
     --ink-gray-6: var(--palette-slate);
     --ink-gray-5: color-mix(in srgb, var(--palette-slate) 92%, var(--palette-paper));
     --crm-navy: var(--palette-ink);
-    --crm-glass: var(--palette-paper);
-    --crm-panel: var(--palette-paper);
+    --crm-glass: color-mix(in srgb, var(--palette-paper) 90%, transparent);
+    --crm-panel: color-mix(in srgb, var(--palette-paper) 84%, transparent);
     --crm-edge: color-mix(in srgb, var(--palette-paper) 65%, white);
     --crm-cast: color-mix(in srgb, var(--palette-ink) 23%, transparent);
     --crm-card-face: linear-gradient(145deg, var(--surface-elevation-2), var(--palette-paper));
-    --crm-backdrop: linear-gradient(125deg, var(--palette-ink), var(--palette-slate) 45%, var(--palette-accent));
-    --crm-shadow: 0 12px 32px var(--crm-cast);
+    --crm-backdrop: linear-gradient(125deg,
+      color-mix(in srgb, var(--palette-paper) 70%, var(--palette-sand)),
+      color-mix(in srgb, var(--palette-paper) 45%, var(--palette-sand)) 55%,
+      color-mix(in srgb, var(--palette-paper) 88%, var(--palette-accent)));
+    --crm-shadow: 0 3px 12px color-mix(in srgb, var(--palette-ink) 10%, transparent);
     --focus-outline-default: 2px solid var(--palette-action);
+
+    &[data-crm-backdrop='original'] {
+      --crm-glass: var(--palette-paper);
+      --crm-panel: var(--palette-paper);
+      --crm-backdrop: linear-gradient(125deg, var(--palette-ink), var(--palette-slate) 45%, var(--palette-accent));
+      --crm-shadow: 0 12px 32px var(--crm-cast);
+    }
 
     & .crm-theme-main > :has(> #app-header) { background-color: var(--palette-paper); }
     & [data-slot='sidebar-item'][data-state='active'] {
@@ -214,4 +225,23 @@
       --ink-gray-6: white;
     }
   }
+}
+
+:root.crm-palette-shu[data-crm-backdrop='fuji']:not([data-theme='dark']) {
+  --crm-backdrop: linear-gradient(110deg, #fbf3e866, #fbf3e822), url('./fuji.webp');
+  --crm-panel: color-mix(in srgb, var(--palette-paper) 66%, transparent);
+  --crm-glass: color-mix(in srgb, var(--palette-paper) 84%, transparent);
+}
+:root.crm-palette-shu[data-crm-backdrop='fuji']:not([data-theme='dark']) .crm-theme-shell {
+  background-color: var(--palette-paper);
+  background-position: right bottom;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+:root:is(.crm-palette-shu, .crm-palette-kintsugi, .crm-palette-aizome):not([data-theme='dark'], [data-crm-backdrop='original'])
+  .crm-theme-shell > :has(> [data-slot='sidebar']) > [data-slot='sidebar'] {
+  --surface-sidebar: transparent;
+}
+:root.crm-palette-shu[data-crm-backdrop='fuji']:not([data-theme='dark']) .crm-list-row:not(.bg-surface-gray-2):not(:hover) {
+  background-color: color-mix(in srgb, var(--palette-paper) 90%, transparent);
 }
