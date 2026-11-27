@@ -8,7 +8,7 @@
         <NumberCard
           v-if="item.data"
           :key="index"
-          class="crm-raised-card h-full"
+          class="crm-raised-card crm-metric h-full"
           v-bind="numberCardProps"
         />
       </Tooltip>

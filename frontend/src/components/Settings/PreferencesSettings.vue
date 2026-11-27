@@ -31,7 +31,8 @@
             :name="brand.name || 'CRM'"
           />
           <!-- fund: CRM appearance preferences -->
-          <fieldset class="crm-accent-picker">
+          <PalettePicker :label="__('Color palette')" />
+          <fieldset v-if="accentStore.activePalette.id === 'studio'" class="crm-accent-picker">
             <legend class="text-base-medium text-ink-gray-8">{{ __('Accent color') }}</legend>
             <div class="crm-accent-options">
               <label
@@ -109,6 +110,7 @@
 </template>
 
 <script setup>
+import PalettePicker from '@/extensions/appearance/PalettePicker.vue'
 import BodyFontSelect from '@/extensions/appearance/BodyFontSelect.vue'
 import CRMLogo from '@/components/Icons/CRMLogo.vue'
 import ThemeSwitcher from '@/components/Settings/ThemeSwitcher.vue'

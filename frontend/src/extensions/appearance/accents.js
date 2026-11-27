@@ -14,6 +14,13 @@ export const accentColors = [
   { id: 'gray', label: 'Gray', swatch: '#78828e' },
 ]
 
+export const palettes = [
+  { id: 'studio', label: 'Studio' },
+  { id: 'kintsugi', label: 'Kintsugi' },
+  { id: 'shu', label: 'Shu' },
+  { id: 'aizome', label: 'Aizome' },
+]
+
 export const useAccentStore = defineStore('crm-accent', () => {
   const session = sessionStore()
   // Keep the original key so existing browser preferences carry over.
@@ -25,5 +32,18 @@ export const useAccentStore = defineStore('crm-accent', () => {
     document.documentElement.dataset.crmAccent = activeColor.value.id
   })
 
-  return { accent, activeColor }
+  const palette = useStorage(
+    computed(() => `crm:palette:${session.user || 'Guest'}`),
+    'studio', undefined, { writeDefaults: false },
+  )
+  const activePalette = computed(() => palettes.find(p => p.id === palette.value) || palettes[0])
+  watchEffect(onCleanup => {
+    if (activePalette.value.id === 'studio') return
+    // Frappe UI charts re-read their color tokens on root class changes.
+    const className = `crm-palette-${activePalette.value.id}`
+    document.documentElement.classList.add(className)
+    onCleanup(() => document.documentElement.classList.remove(className))
+  })
+
+  return { accent, activeColor, palette, activePalette }
 })
