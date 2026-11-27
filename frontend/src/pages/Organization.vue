@@ -20,6 +20,7 @@
       />
       <Button
         v-if="activeTab === 'deals'"
+        variant="solid"
         :label="__('New Deal')"
         iconLeft="lucide-plus"
         @click="showDealModal = true"
@@ -43,6 +44,7 @@
       >
         <template #target="{ togglePopover }">
           <Button
+            variant="solid"
             :label="__('Add Contact')"
             iconLeft="lucide-plus"
             @click="togglePopover()"

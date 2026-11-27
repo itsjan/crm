@@ -75,7 +75,8 @@
                       ]"
                     >
                       <div
-                        class="grid min-h-[28px] flex-1 items-center overflow-hidden text-base"
+                        class="grid min-h-[28px] min-w-0 flex-1 items-center text-base"
+                        :class="{ 'overflow-hidden': field.fieldtype !== 'Button' }"
                       >
                         <component
                           :is="recordLinks[field.fieldname].target.to ? 'RouterLink' : 'a'"
@@ -327,6 +328,7 @@
                         />
                         <ButtonControl
                           v-else-if="field.fieldtype === 'Button'"
+                          class="crm-field-action"
                           :label="field.label"
                           :icon="field.icon"
                           :theme="getButtonTheme(field.button_color)"

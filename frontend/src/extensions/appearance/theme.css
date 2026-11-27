@@ -206,6 +206,7 @@ html:root .font-sans { font-family: var(--crm-body-family); }
   --crm-floating: inset 0 1px 0 white, 0 3px 6px -3px var(--crm-cast), 0 16px 32px -12px var(--crm-cast);
   --crm-inset: inset 1px 2px 4px -1px var(--crm-cast), inset -1px -1px 1px #fffd;
   --crm-pressed: inset 1px 3px 6px var(--crm-cast), inset -1px -1px 0 #fffb;
+  --crm-record-divider: color-mix(in srgb, var(--ink-gray-7) 55%, var(--surface-base));
   --crm-keyline: color-mix(in srgb, var(--ink-gray-6) 20%, transparent);
 }
 
@@ -219,10 +220,16 @@ html:root .font-sans { font-family: var(--crm-body-family); }
   position: relative;
   min-height: 0;
   max-width: 52%;
-  border: 1px solid var(--crm-edge);
+  border: 1px solid var(--crm-record-divider);
   border-radius: 16px;
   background: var(--crm-material);
   box-shadow: var(--crm-floating);
+}
+:root:not([data-theme='dark']) .crm-record-aside > .border-b {
+  border-bottom-color: var(--crm-record-divider);
+}
+@media (max-width: 767px) {
+  :root:not([data-theme='dark']) .crm-linked-record > .crm-record-aside { max-width: 100%; }
 }
 :root:not([data-theme='dark']) .crm-record-aside .text-3xl-medium,
 :root:not([data-theme='dark']) .crm-empty-state .text-lg-medium {
@@ -230,7 +237,7 @@ html:root .font-sans { font-family: var(--crm-body-family); }
   font-weight: 640;
 }
 :root:not([data-theme='dark']) .crm-record-aside .sections .section + .section {
-  border-top: 1px solid var(--crm-keyline);
+  border-top: 1px solid var(--crm-record-divider);
 }
 :root:not([data-theme='dark']) .crm-record-aside .section-border { display: none; }
 :root:not([data-theme='dark']) .crm-record-aside .field {
@@ -241,7 +248,7 @@ html:root .font-sans { font-family: var(--crm-body-family); }
 }
 :root:not([data-theme='dark']) .crm-record > .crm-material-tabs {
   min-width: 0;
-  border: 1px solid var(--crm-edge);
+  border: 1px solid var(--crm-record-divider);
   border-radius: 16px;
   background: color-mix(in srgb, var(--surface-base) 65%, transparent);
   box-shadow: var(--crm-inset);
@@ -254,7 +261,7 @@ html:root .font-sans { font-family: var(--crm-body-family); }
   margin: 10px;
   padding: 4px;
   overflow-x: auto;
-  border: 1px solid var(--crm-keyline);
+  border: 1px solid var(--crm-record-divider);
   border-radius: 12px;
   background: var(--crm-well);
   box-shadow: var(--crm-inset);
@@ -271,7 +278,7 @@ html:root .font-sans { font-family: var(--crm-body-family); }
   background-color: var(--crm-glass);
 }
 :root:not([data-theme='dark']) .crm-material-tabs > [data-slot='tab-list'] > [aria-selected='true'] {
-  border-color: var(--crm-edge);
+  border-color: var(--crm-record-divider);
   background: var(--crm-material);
   box-shadow: var(--crm-raised);
   color: var(--crm-navy);
@@ -476,4 +483,13 @@ html:root button[role='switch'][data-slot='control']:disabled { opacity: .5; }
 :root:not([data-theme='dark']) :is(button, a).inline-flex.justify-center.bg-surface-gray-2:not(:disabled):where(:not([class~='[all:unset]'])):active {
   background: var(--crm-well);
   box-shadow: var(--crm-inset);
+}
+
+/* Give neutral sidebar form actions a visible edge on light and dark surfaces. */
+:root button.crm-field-action.bg-surface-gray-2:not(:disabled) {
+  border: 1px solid color-mix(in srgb, var(--ink-gray-7) 65%, var(--surface-base));
+  font-weight: 550;
+}
+:root button.crm-field-action.bg-surface-gray-2:not(:disabled):hover {
+  border-color: var(--ink-gray-7);
 }
