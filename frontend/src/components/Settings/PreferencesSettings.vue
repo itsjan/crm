@@ -30,6 +30,32 @@
             :logo="brand.logo || CRMLogo"
             :name="brand.name || 'CRM'"
           />
+          <!-- fund: CRM appearance preferences -->
+          <fieldset class="crm-accent-picker">
+            <legend class="text-base-medium text-ink-gray-8">{{ __('Accent color') }}</legend>
+            <div class="crm-accent-options">
+              <label
+                v-for="option in accentColors"
+                :key="option.id"
+                class="crm-accent-option"
+                :title="__(option.label)"
+              >
+                <input
+                  v-model="accentStore.accent"
+                  type="radio"
+                  name="crm-accent"
+                  class="sr-only"
+                  :value="option.id"
+                  :aria-label="__(option.label)"
+                />
+                <span :style="{ '--swatch': option.swatch }" aria-hidden="true"></span>
+              </label>
+            </div>
+            <p class="text-p-sm text-ink-gray-6">
+              {{ __(accentStore.activeColor.label) }} · {{ __('Light theme') }}
+            </p>
+          </fieldset>
+          <BodyFontSelect :label="__('Body font')" />
         </div>
         <div class="flex items-center justify-between">
           <div class="flex gap-2 items-center h-7">
@@ -83,6 +109,7 @@
 </template>
 
 <script setup>
+import BodyFontSelect from '@/extensions/appearance/BodyFontSelect.vue'
 import CRMLogo from '@/components/Icons/CRMLogo.vue'
 import ThemeSwitcher from '@/components/Settings/ThemeSwitcher.vue'
 import SettingsLayoutBase from '@/components/Layouts/SettingsLayoutBase.vue'
@@ -97,8 +124,10 @@ import {
   createDocumentResource,
 } from 'frappe-ui'
 import { ref, computed, inject } from 'vue'
+import { accentColors, useAccentStore } from '@/extensions/appearance/accents'
 
 const refreshRequired = ref(false)
+const accentStore = useAccentStore()
 
 const { user: sessionUser } = inject('session')
 

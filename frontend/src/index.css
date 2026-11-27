@@ -1,4 +1,6 @@
 @import 'frappe-ui/style.css';
+/* fund: CRM appearance and user-selectable typography. */
+@import './extensions/appearance/theme.css';
 
 @layer components {
   .prose-f {

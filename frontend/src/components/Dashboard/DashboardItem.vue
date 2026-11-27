@@ -1,5 +1,5 @@
 <template>
-  <div class="h-full w-full">
+  <div class="h-full w-full" :class="{ 'crm-raised-card': item.type !== 'spacer' }">
     <div
       v-if="item.type == 'number_chart'"
       class="flex h-full w-full overflow-hidden cursor-pointer"

@@ -15,10 +15,15 @@ import NotPermitted from '@/pages/NotPermitted.vue'
 import DoctypeModals from '@/components/Modals/DoctypeModals.vue'
 import { Dialogs } from '@/utils/dialogs'
 import { sessionStore } from '@/stores/session'
+import { useBodyFontStore } from '@/extensions/appearance/body-font'
+import { useAccentStore } from '@/extensions/appearance/accents'
 import { FrappeUIProvider, setConfig, useColorScheme } from 'frappe-ui'
 import { computed, defineAsyncComponent, provide } from 'vue'
 
 const session = sessionStore()
+// fund: apply the signed-in user’s appearance preferences.
+useAccentStore()
+useBodyFontStore()
 provide('session', session)
 
 const { setColorScheme } = useColorScheme()
