@@ -12,6 +12,7 @@
         </div>
         <Button
           v-if="activeLinkedTab"
+          variant="solid"
           class="shrink-0"
           :label="__(activeLinkedTab.linked.add_label || 'Add')"
           iconLeft="lucide-plus"
@@ -19,10 +20,10 @@
         />
       </header>
     </LayoutHeader>
-    <div class="flex min-h-0 flex-1 flex-col overflow-y-auto md:flex-row md:overflow-hidden">
+    <div class="crm-record crm-linked-record flex min-h-0 flex-1 flex-col overflow-y-auto md:flex-row md:overflow-hidden">
       <component
         :is="narrow ? 'div' : Resizer"
-        class="flex shrink-0 flex-col border-b md:h-full md:overflow-hidden md:border-b-0 md:border-r"
+        class="crm-record-aside flex shrink-0 flex-col border-b md:h-full md:overflow-hidden md:border-b-0 md:border-r"
       >
         <h1 class="truncate border-b px-5 py-4 text-xl-semibold" :title="title">
           {{ title }}
@@ -51,7 +52,7 @@
         v-model="activeTab"
         as="div"
         :tabs="tabs"
-        class="flex min-h-52 min-w-0 flex-1 flex-col overflow-hidden [&_[role='tablist']]:min-h-[45px] [&_[role='tablist']]:px-5 [&>[data-slot=tab-panel]]:min-h-0 [&>[data-slot=tab-panel]]:grow [&>[data-slot=tab-panel]]:overflow-auto"
+        class="crm-material-tabs flex min-h-52 min-w-0 flex-1 flex-col overflow-hidden [&_[role='tablist']]:min-h-[45px] [&_[role='tablist']]:px-5 [&>[data-slot=tab-panel]]:min-h-0 [&>[data-slot=tab-panel]]:grow [&>[data-slot=tab-panel]]:overflow-auto"
       >
         <template #tab-suffix="{ tab, active }">
           <Badge

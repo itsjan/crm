@@ -54,6 +54,7 @@
       <!-- fund: tabs of linked records (extensions/linkedTabs.js) -->
       <Button
         v-if="activeLinkedTab"
+        variant="solid"
         :label="__(activeLinkedTab.linked.add_label || 'Add')"
         iconLeft="lucide-plus"
         @click="activeLinkedTab.linked.add()"
