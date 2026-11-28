@@ -306,7 +306,13 @@ html:root .font-sans { font-family: var(--crm-body-family); }
 :root:not([data-theme='dark']) :where(.crm-theme-main, [role='dialog']) button:is(.bg-surface-gray-10, .bg-surface-gray-2, .bg-surface-red-2, .bg-surface-base):not(:disabled):where(:not([role='switch'], [class~='[all:unset]'])):active {
   box-shadow: var(--crm-pressed);
 }
-:root:not([data-theme='dark']) :is(input, textarea)[data-slot='control']:not(:disabled):not(.bg-transparent) {
+/* Frappe UI paints checkbox marks over currentColor. Reserve the inset fill for text fields. */
+:root:not([data-theme='dark']) input[type='checkbox'][data-slot='control']:not(:disabled) {
+  --surface-gray-10: var(--crm-switch-on);
+  --surface-gray-9: color-mix(in srgb, var(--crm-switch-on) 85%, var(--ink-gray-9));
+  --surface-gray-8: var(--ink-gray-9);
+}
+:root:not([data-theme='dark']) :is(input, textarea)[data-slot='control']:not(:disabled):not(.bg-transparent):where(:not([type='checkbox'], [type='radio'])) {
   background-color: color-mix(in srgb, var(--surface-base) 65%, white);
   box-shadow: var(--crm-inset);
 }
