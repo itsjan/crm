@@ -246,7 +246,7 @@ html:root .font-sans { font-family: var(--crm-body-family); }
 :root:not([data-theme='dark']) .crm-record-aside .field:focus-within {
   background-color: var(--surface-gray-2);
 }
-:root:not([data-theme='dark']) .crm-record > .crm-material-tabs {
+:root:not([data-theme='dark']) .crm-record .crm-material-tabs {
   min-width: 0;
   border: 1px solid var(--crm-record-divider);
   border-radius: 16px;
