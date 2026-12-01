@@ -88,12 +88,13 @@
           />
         </section>
         <p v-if="page.activity_tabs && formSave.error" role="alert" class="px-4 py-2 text-ink-red-3">{{ formSave.error.messages?.[0] || formSave.error.message }}</p>
-        <Tabs
+        <component
+          :is="responsiveTabs ? ResponsiveRecordTabs : Tabs"
           v-if="tabs.length"
           v-model="activeTab"
           as="div"
           :tabs="tabs"
-          :class="{ 'activity-tabs': page.activity_tabs }"
+          :class="{ 'activity-tabs': page.activity_tabs && !responsiveTabs }"
           class="flex min-h-52 min-w-0 flex-1 flex-col overflow-hidden [&_[role='tablist']]:min-h-[45px] [&_[role='tablist']]:px-5 [&>[data-slot=tab-panel]]:min-h-0 [&>[data-slot=tab-panel]]:grow [&>[data-slot=tab-panel]]:overflow-auto"
         >
           <template #tab-suffix="{ tab, active }">
@@ -126,7 +127,7 @@
               :tabs="tabs"
             />
           </template>
-        </Tabs>
+        </component>
       </div>
       <EmptyState
         v-else-if="!narrow"
@@ -168,6 +169,7 @@ import { call, createResource, Dialog, Breadcrumbs, Tabs, usePageMeta } from 'fr
 import { computed, ref, shallowRef, unref, watch } from 'vue'
 import { saveRecord } from './saveRecord'
 import LinkedTab from './LinkedTab.vue'
+import ResponsiveRecordTabs from './ResponsiveRecordTabs.vue'
 import Activities from '@/components/Activities/Activities.vue'
 import { activityTabs } from '@/components/Activities/activityTabs'
 import { useRecordTab } from '@/extensions/useRecordTab'
@@ -179,6 +181,7 @@ const props = defineProps({
   docname: { type: String, required: true },
 })
 
+const responsiveTabs = computed(() => props.page.activity_tabs && window.responsive_record_tabs)
 const narrow = useMediaQuery('(max-width: 767px)')
 const { brand } = getSettings()
 const { document, permissions } = useDocument(props.page.doctype, props.docname)
