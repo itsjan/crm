@@ -53,50 +53,52 @@
           {{ __('Loading...') }}
         </div>
       </component>
-      <Tabs
-        v-if="tabs.length"
-        v-model="activeTab"
-        as="div"
-        :tabs="tabs"
-        class="flex min-h-52 min-w-0 flex-1 flex-col overflow-hidden [&_[role='tablist']]:min-h-[45px] [&_[role='tablist']]:px-5 [&>[data-slot=tab-panel]]:min-h-0 [&>[data-slot=tab-panel]]:grow [&>[data-slot=tab-panel]]:overflow-auto"
-      >
-        <template #tab-suffix="{ tab, active }">
-          <Badge
-            :class="active ? 'bg-surface-gray-10' : 'bg-gray-600'"
-            variant="solid"
-            theme="gray"
-            size="sm"
-          >
-            {{ unref(tab.count) }}
-          </Badge>
-        </template>
-        <template #tab-panel="{ tab }">
-          <LinkedTab :tab="tab" :header="false" />
-        </template>
-      </Tabs>
-      <section
-        v-else-if="page.form_fields?.length"
-        class="min-w-0 flex-1 overflow-auto px-4 py-5 sm:px-8"
-      >
-        <div class="mb-4 flex items-center justify-between gap-3">
-          <h2 class="text-xl-semibold">{{ __(page.label_singular || page.label) }}</h2>
-          <Button
-            variant="solid"
-            :label="__('Save')"
-            :loading="formSave.loading"
-            :disabled="!document.isDirty"
-            @click="formSave.submit()"
+      <div v-if="tabs.length || page.form_fields?.length" class="flex min-w-0 flex-1 flex-col overflow-auto">
+        <section
+          v-if="page.form_fields?.length"
+          class="min-w-0 shrink-0 px-4 py-5 sm:px-8"
+        >
+          <div class="mb-4 flex items-center justify-between gap-3">
+            <h2 class="text-xl-semibold">{{ __(page.label_singular || page.label) }}</h2>
+            <Button
+              variant="solid"
+              :label="__('Save')"
+              :loading="formSave.loading"
+              :disabled="!document.isDirty"
+              @click="formSave.submit()"
+            />
+          </div>
+          <p v-if="formSave.error" role="alert" class="mb-3 text-ink-red-3">{{ formSave.error.messages?.[0] || formSave.error.message }}</p>
+          <FieldLayout
+            v-if="formTabs.length"
+            :tabs="formTabs"
+            :data="document.doc"
+            :doctype="page.doctype"
+            :docname="docname"
           />
-        </div>
-        <p v-if="formSave.error" role="alert" class="mb-3 text-ink-red-3">{{ formSave.error.messages?.[0] || formSave.error.message }}</p>
-        <FieldLayout
-          v-if="formTabs.length"
-          :tabs="formTabs"
-          :data="document.doc"
-          :doctype="page.doctype"
-          :docname="docname"
-        />
-      </section>
+        </section>
+        <Tabs
+          v-if="tabs.length"
+          v-model="activeTab"
+          as="div"
+          :tabs="tabs"
+          class="flex min-h-52 min-w-0 flex-1 flex-col overflow-hidden [&_[role='tablist']]:min-h-[45px] [&_[role='tablist']]:px-5 [&>[data-slot=tab-panel]]:min-h-0 [&>[data-slot=tab-panel]]:grow [&>[data-slot=tab-panel]]:overflow-auto"
+        >
+          <template #tab-suffix="{ tab, active }">
+            <Badge
+              :class="active ? 'bg-surface-gray-10' : 'bg-gray-600'"
+              variant="solid"
+              theme="gray"
+              size="sm"
+            >
+              {{ unref(tab.count) }}
+            </Badge>
+          </template>
+          <template #tab-panel="{ tab }">
+            <LinkedTab :tab="tab" :header="false" />
+          </template>
+        </Tabs>
+      </div>
       <EmptyState
         v-else-if="!narrow"
         :name="page.label"
