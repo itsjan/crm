@@ -46,16 +46,12 @@ const name = useId()
         </label>
       </div>
     </fieldset>
-    <fieldset v-if="store.activePalette.id !== 'studio'" class="crm-backdrop-picker">
+    <fieldset class="crm-backdrop-picker">
       <legend class="text-base-medium text-ink-gray-8">{{ labels.backdrop }}</legend>
       <div class="flex flex-wrap gap-4 mt-2">
-        <label v-for="value in ['light', 'original']" :key="value" class="flex items-center gap-2 cursor-pointer text-sm">
+        <label v-for="value in store.activePalette.backdrops" :key="value" class="flex items-center gap-2 cursor-pointer text-sm">
           <input v-model="store.backdrop" type="radio" :name="`${name}-backdrop`" :value="value" />
           {{ labels[value] }}
-        </label>
-        <label v-if="store.activePalette.id === 'shu'" class="flex items-center gap-2 cursor-pointer text-sm">
-          <input v-model="store.backdrop" type="radio" :name="`${name}-backdrop`" value="fuji" />
-          Fuji
         </label>
       </div>
     </fieldset>

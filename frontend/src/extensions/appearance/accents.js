@@ -15,10 +15,10 @@ export const accentColors = [
 ]
 
 export const palettes = [
-  { id: 'studio', label: 'Studio' },
-  { id: 'kintsugi', label: 'Kintsugi' },
-  { id: 'shu', label: 'Shu' },
-  { id: 'aizome', label: 'Aizome' },
+  { id: 'studio', label: 'Studio', backdrops: ['original', 'folds'] },
+  { id: 'kintsugi', label: 'Kintsugi', backdrops: ['light', 'original', 'seams'] },
+  { id: 'shu', label: 'Shu', backdrops: ['light', 'original', 'fuji'] },
+  { id: 'aizome', label: 'Aizome', backdrops: ['light', 'original', 'tides'] },
 ]
 
 export const useAccentStore = defineStore('crm-accent', () => {
@@ -45,12 +45,23 @@ export const useAccentStore = defineStore('crm-accent', () => {
     onCleanup(() => document.documentElement.classList.remove(className))
   })
 
-  const backdrop = useStorage(
+  const savedBackdrop = useStorage(
     computed(() => `crm:backdrop:${session.user || 'Guest'}:${activePalette.value.id}`),
-    'light', undefined, { writeDefaults: false },
+    '', undefined, { writeDefaults: false },
   )
+  const backdrop = computed({
+    get() {
+      const options = activePalette.value.backdrops
+      return options.includes(savedBackdrop.value) ? savedBackdrop.value : options[0]
+    },
+    set(value) {
+      savedBackdrop.value = value
+    },
+  })
   watchEffect(() => {
-    document.documentElement.dataset.crmBackdrop = backdrop.value
+    const value = backdrop.value
+    document.documentElement.dataset.crmBackdrop =
+      value === 'light' || value === 'original' ? value : 'artwork'
   })
 
   function selectStudioAccent(id) {

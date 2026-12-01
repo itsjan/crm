@@ -34,6 +34,7 @@
           <PalettePicker :labels="{
             palette: __('Color palette'), accent: __('Accent color'),
             backdrop: __('Background'), light: __('Light'), original: __('Original'),
+            folds: __('Folded paper'), seams: __('Gold seams'), tides: __('Indigo tides'), fuji: 'Fuji',
           }" />
           <BodyFontSelect :label="__('Body font')" />
         </div>

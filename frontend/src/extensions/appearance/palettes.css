@@ -1,4 +1,5 @@
 /* The same six inks paint the CRM and the samples in Preferences. */
+:root { --crm-artwork: url('./folded-paper.webp'); }
 .crm-palette-studio {
   --palette-paper: #f3f8fd;
   --palette-sand: #d9e7f0;
@@ -9,6 +10,7 @@
 }
 /* Sampled from the reference's paper panel, chart bars, navigation and waves. */
 .crm-palette-kintsugi {
+  --crm-artwork: url('./gold-seams.webp');
   --palette-paper: #f3efe6;
   --palette-sand: #dfcfbf;
   --palette-accent: #d1a866;
@@ -24,6 +26,7 @@
   --palette-pale: #e2e0d9;
 }
 .crm-palette-shu {
+  --crm-artwork: url('./fuji.webp');
   --palette-paper: #fbf3e8;
   --palette-sand: #e5c9b8;
   --palette-accent: #bc002d;
@@ -39,6 +42,7 @@
   --palette-pale: #e9e1d8;
 }
 .crm-palette-aizome {
+  --crm-artwork: url('./indigo-tides.webp');
   --palette-paper: #edf3ec;
   --palette-sand: #b7cfc7;
   --palette-accent: #428c91;
@@ -104,6 +108,7 @@
 }
 
 :root:is(.crm-palette-kintsugi, .crm-palette-shu, .crm-palette-aizome) {
+  --crm-artwork-blend: normal;
   --chart-categorical-1: var(--palette-slate);
   --chart-categorical-2: var(--palette-accent);
   --chart-categorical-3: var(--palette-action);
@@ -227,21 +232,25 @@
   }
 }
 
-:root.crm-palette-shu[data-crm-backdrop='fuji']:not([data-theme='dark']) {
-  --crm-backdrop: linear-gradient(110deg, #fbf3e866, #fbf3e822), url('./fuji.webp');
-  --crm-panel: color-mix(in srgb, var(--palette-paper) 66%, transparent);
-  --crm-glass: color-mix(in srgb, var(--palette-paper) 84%, transparent);
+:root[data-crm-backdrop='artwork']:not([data-theme='dark']) {
+  --crm-backdrop: linear-gradient(110deg,
+    color-mix(in srgb, var(--surface-base) 40%, transparent),
+    color-mix(in srgb, var(--surface-base) 13%, transparent)), var(--crm-artwork);
+  --crm-panel: color-mix(in srgb, var(--surface-base) 66%, transparent);
+  --crm-glass: color-mix(in srgb, var(--surface-base) 84%, transparent);
 }
-:root.crm-palette-shu[data-crm-backdrop='fuji']:not([data-theme='dark']) .crm-theme-shell {
-  background-color: var(--palette-paper);
+:root[data-crm-backdrop='artwork']:not([data-theme='dark']) .crm-theme-shell {
+  background-color: var(--surface-base);
   background-position: right bottom;
   background-size: cover;
   background-repeat: no-repeat;
+  /* Studio's neutral paper picks up the current accent. */
+  background-blend-mode: var(--crm-artwork-blend, normal, multiply);
 }
-:root:is(.crm-palette-shu, .crm-palette-kintsugi, .crm-palette-aizome):not([data-theme='dark'], [data-crm-backdrop='original'])
+:root:is([data-crm-backdrop='artwork'], .crm-palette-shu, .crm-palette-kintsugi, .crm-palette-aizome):not([data-theme='dark'], [data-crm-backdrop='original'])
   .crm-theme-shell > :has(> [data-slot='sidebar']) > [data-slot='sidebar'] {
   --surface-sidebar: transparent;
 }
-:root.crm-palette-shu[data-crm-backdrop='fuji']:not([data-theme='dark']) .crm-list-row:not(.bg-surface-gray-2):not(:hover) {
-  background-color: color-mix(in srgb, var(--palette-paper) 90%, transparent);
+:root[data-crm-backdrop='artwork']:not([data-theme='dark']) .crm-list-row:not(.bg-surface-gray-2):not(:hover) {
+  background-color: color-mix(in srgb, var(--surface-base) 90%, transparent);
 }
