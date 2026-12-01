@@ -50,6 +50,7 @@ const props = defineProps({
     validator: (v) => ['sm', 'md', 'lg'].includes(v),
   },
   fixedMenu: { type: Boolean, default: true },
+  updateOnInput: { type: Boolean, default: false },
   toolbar: { type: Array, default: () => formToolbar },
   bubbleMenu: { type: Boolean, default: false },
   // lets people @mention teammates
@@ -123,7 +124,9 @@ watch(
 )
 
 function onContentChange(val) {
-  if (val !== (props.value ?? '')) isDirty.value = true
+  if (val === (props.value ?? '')) return
+  if (props.updateOnInput) emit('change', val)
+  else isDirty.value = true
 }
 
 function onBlur() {

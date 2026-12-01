@@ -134,6 +134,7 @@ import { useRouter } from 'vue-router'
 import { useDocument, markDocumentAsDeleted, unmarkDocumentAsDeleted, expireDeletionMarker } from '@/data/document'
 import { getMeta } from '@/stores/meta'
 import { getSettings } from '@/stores/settings'
+import { htmlToText, sanitizeHTML } from '@/utils'
 import { call, createResource, Dialog, Breadcrumbs, Tabs, usePageMeta } from 'frappe-ui'
 import { computed, ref, shallowRef, unref, watch } from 'vue'
 import { saveRecord } from './saveRecord'
@@ -215,6 +216,7 @@ const formTabs = computed(() => {
   const fields = props.page.form_fields
     .map((name) => doctypeMeta.value.fields.find((field) => field.fieldname === name))
     .filter(Boolean)
+    .map((field) => field.fieldtype === 'Text Editor' ? { ...field, updateOnInput: true } : field)
   return [{ name: 'record', sections: [{ name: 'details', columns: [{ fields }] }] }]
 })
 
@@ -224,7 +226,9 @@ const sideSections = computed(() => {
     ...section,
     columns: section.columns.map((column) => ({
       ...column,
-      fields: column.fields.filter((field) => field.fieldname !== props.page.form_button),
+      fields: column.fields.filter((field) =>
+        field.fieldname !== props.page.form_button && !props.page.form_fields.includes(field.fieldname)
+      ),
     })),
   }))
 })
@@ -321,7 +325,7 @@ async function getParentBreadcrumbs(doc, page, seen, meta) {
     items.push(...(await getParentBreadcrumbs(record, parentPage, seen, parentMeta)))
     items.push({
       label: record[parentPage.title_field] || name,
-      description: parentPage.description_field && record[parentPage.description_field]?.trim(),
+      description: parentPage.description_field && htmlToText(sanitizeHTML(record[parentPage.description_field] || '')).trim(),
       route: getRecordRoute(doctype, name),
     })
   }
