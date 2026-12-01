@@ -85,12 +85,12 @@ import TaskIcon from '@/components/Icons/TaskIcon.vue'
 import AttachmentIcon from '@/components/Icons/AttachmentIcon.vue'
 import WhatsAppIcon from '@/components/Icons/WhatsAppIcon.vue'
 import { globalStore } from '@/stores/global'
-import { whatsappEnabled } from '@/composables/whatsapp'
 import { callEnabled } from '@/composables/telephony'
 import { Dropdown } from 'frappe-ui'
 import { computed, h } from 'vue'
 
 const props = defineProps({
+  hasWhatsAppTab: Boolean,
   title: { type: String, default: '' },
   doc: { type: Object, default: () => ({}) },
   modalRef: { type: Object, default: () => ({}) },
@@ -127,7 +127,7 @@ const defaultActions = computed(() => {
       icon: h(PhoneIcon, { class: 'h-4 w-4' }),
       label: __('Make a Call'),
       onClick: () => makeCall(props.doc.mobile_no),
-      condition: () => callEnabled.value,
+      condition: () => callEnabled.value && props.doc?.mobile_no,
     },
     {
       icon: h(NoteIcon, { class: 'h-4 w-4' }),
@@ -148,7 +148,7 @@ const defaultActions = computed(() => {
       icon: h(WhatsAppIcon, { class: 'h-4 w-4' }),
       label: __('WhatsApp Message'),
       onClick: () => (activeTab.value = 'whatsapp'),
-      condition: () => whatsappEnabled.value,
+      condition: () => props.hasWhatsAppTab,
     },
   ]
   return actions.filter((action) =>
@@ -167,7 +167,7 @@ const callActions = computed(() => {
       label: __('Make a Call'),
       icon: h(PhoneIcon, { class: 'h-4 w-4' }),
       onClick: () => makeCall(props.doc.mobile_no),
-      condition: () => callEnabled.value,
+      condition: () => callEnabled.value && props.doc?.mobile_no,
     },
   ]
 

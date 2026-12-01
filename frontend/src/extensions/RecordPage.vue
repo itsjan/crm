@@ -11,6 +11,14 @@
           <Breadcrumbs :items="breadcrumbs" />
         </div>
         <Button
+          v-if="page.activity_tabs"
+          class="ml-auto shrink-0"
+          variant="solid"
+          :label="__('Save')"
+          :loading="formSave.loading"
+          @click="document.isDirty && formSave.submit()"
+        />
+        <Button
           v-if="page.show_delete && permissions.data?.permissions?.delete"
           theme="red"
           icon-left="lucide-trash-2"
@@ -18,7 +26,7 @@
           @click="showDelete = true"
         />
         <Button
-          v-if="activeLinkedTab"
+          v-if="activeLinkedTab?.linked"
           class="shrink-0"
           :label="__(activeLinkedTab.linked.add_label || 'Add')"
           iconLeft="lucide-plus"
@@ -29,7 +37,9 @@
     <div class="flex min-h-0 flex-1 flex-col overflow-y-auto md:flex-row md:overflow-hidden">
       <component
         :is="narrow ? 'div' : Resizer"
-        class="flex shrink-0 flex-col border-b md:h-full md:overflow-hidden md:border-b-0 md:border-r"
+        :side="page.activity_tabs ? 'right' : 'left'"
+        class="flex shrink-0 flex-col border-b md:h-full md:overflow-hidden md:border-b-0"
+        :class="page.activity_tabs ? 'md:order-last md:border-l' : 'md:border-r'"
       >
         <h1 class="truncate border-b px-5 py-4 text-xl-semibold" :title="title">
           {{ title }}
@@ -55,7 +65,7 @@
       </component>
       <div v-if="tabs.length || page.form_fields?.length" class="flex min-w-0 flex-1 flex-col overflow-auto">
         <section
-          v-if="page.form_fields?.length"
+          v-if="page.form_fields?.length && !page.activity_tabs"
           class="min-w-0 shrink-0 px-4 py-5 sm:px-8"
         >
           <div class="mb-4 flex items-center justify-between gap-3">
@@ -77,15 +87,18 @@
             :docname="docname"
           />
         </section>
+        <p v-if="page.activity_tabs && formSave.error" role="alert" class="px-4 py-2 text-ink-red-3">{{ formSave.error.messages?.[0] || formSave.error.message }}</p>
         <Tabs
           v-if="tabs.length"
           v-model="activeTab"
           as="div"
           :tabs="tabs"
+          :class="{ 'activity-tabs': page.activity_tabs }"
           class="flex min-h-52 min-w-0 flex-1 flex-col overflow-hidden [&_[role='tablist']]:min-h-[45px] [&_[role='tablist']]:px-5 [&>[data-slot=tab-panel]]:min-h-0 [&>[data-slot=tab-panel]]:grow [&>[data-slot=tab-panel]]:overflow-auto"
         >
           <template #tab-suffix="{ tab, active }">
             <Badge
+              v-if="tab.linked"
               :class="active ? 'bg-surface-gray-10' : 'bg-gray-600'"
               variant="solid"
               theme="gray"
@@ -95,7 +108,23 @@
             </Badge>
           </template>
           <template #tab-panel="{ tab }">
-            <LinkedTab :tab="tab" :header="false" />
+            <LinkedTab v-if="tab.linked" :key="tab.value" :tab="tab" :header="false" />
+            <section v-else-if="tab.value === 'data'" class="record-data min-w-0 px-4 py-5 sm:px-6">
+              <FieldLayout
+                v-if="formTabs.length"
+                :tabs="formTabs"
+                :data="document.doc"
+                :doctype="page.doctype"
+                :docname="docname"
+              />
+            </section>
+            <Activities
+              v-else
+              v-model:activeTab="activeTab"
+              :doctype="page.doctype"
+              :docname="docname"
+              :tabs="tabs"
+            />
           </template>
         </Tabs>
       </div>
@@ -139,6 +168,8 @@ import { call, createResource, Dialog, Breadcrumbs, Tabs, usePageMeta } from 'fr
 import { computed, ref, shallowRef, unref, watch } from 'vue'
 import { saveRecord } from './saveRecord'
 import LinkedTab from './LinkedTab.vue'
+import Activities from '@/components/Activities/Activities.vue'
+import { activityTabs } from '@/components/Activities/activityTabs'
 import { useRecordTab } from '@/extensions/useRecordTab'
 import { linkedTabs } from './linkedTabs'
 import { getParentPage, getRecordRoute } from './pages'
@@ -238,7 +269,7 @@ function onSideFieldChange() {
 }
 
 const tabs = shallowRef([])
-const activeTab = useRecordTab(props.page.doctype, props.docname, tabs)
+const activeTab = useRecordTab(props.page.doctype, props.docname, tabs, props.page.activity_tabs ? 'data' : '')
 const activeLinkedTab = computed(() => tabs.value.find((tab) => tab.value === activeTab.value))
 
 watch(
@@ -246,7 +277,8 @@ watch(
   (name) => {
     if (!name) return
     sections.fetch()
-    tabs.value = linkedTabs(props.page.doctype, name)
+    const linked = linkedTabs(props.page.doctype, name)
+    tabs.value = props.page.activity_tabs ? [...activityTabs(), ...linked] : linked
   },
   { immediate: true },
 )
@@ -332,3 +364,22 @@ async function getParentBreadcrumbs(doc, page, seen, meta) {
   return items
 }
 </script>
+
+<style scoped>
+.activity-tabs :deep([data-slot="tab-list"]) {
+  overflow-x: auto;
+}
+.activity-tabs :deep([role="tab"]) {
+  flex-shrink: 0;
+}
+.activity-tabs > :deep([role="tabpanel"]:not([hidden])) {
+  display: flex;
+  flex-direction: column;
+}
+.record-data :deep(.field:has(.grid-header)) {
+  overflow-x: auto;
+}
+.record-data :deep(.field:has(.grid-header) > .flex-col) {
+  min-width: 42rem;
+}
+</style>
