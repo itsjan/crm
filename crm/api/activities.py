@@ -12,13 +12,18 @@ from crm.fcrm.doctype.crm_call_log.crm_call_log import parse_call_log
 
 
 @frappe.whitelist()
-def get_activities(name: str):
-	if frappe.db.exists("CRM Deal", name):
+def get_activities(name: str, doctype: str | None = None):
+	if doctype is None:
+		# Older clients send only the lead or deal name.
+		doctype = "CRM Deal" if frappe.db.exists("CRM Deal", name) else "CRM Lead"
+	if doctype == "CRM Deal" and frappe.db.exists(doctype, name):
 		return get_deal_activities(name)
-	elif frappe.db.exists("CRM Lead", name):
-		return get_lead_activities(name)
-	else:
-		frappe.throw(_("Document not found"), frappe.DoesNotExistError)
+	if doctype == "CRM Lead" or any(
+		page.get("doctype") == doctype and page.get("activity_tabs") for page in frappe.get_hooks("crm_pages")
+	):
+		if frappe.db.exists(doctype, name):
+			return get_record_activities(doctype, name)
+	frappe.throw(_("Document not found"), frappe.DoesNotExistError)
 
 
 def get_deal_activities(name: str):
@@ -55,7 +60,7 @@ def get_deal_activities(name: str):
 		# a user can have access to the deal but not the lead it came from, so
 		# skip the lead's history instead of failing the whole timeline
 		if frappe.has_permission("CRM Lead", "read", lead):
-			activities, calls, notes, tasks, attachments = get_lead_activities(lead)
+			activities, calls, notes, tasks, attachments = get_record_activities("CRM Lead", lead)
 			activities = ungroup_note_activities(activities)
 
 	activities.append(
@@ -174,15 +179,17 @@ def get_deal_activities(name: str):
 		}
 		activities.append(activity)
 
-	linked_calls = get_linked_calls(name)
+	linked_calls = get_linked_calls("CRM Deal", name)
 	calls = calls + linked_calls.get("calls", [])
 	# the lead's note events already came with its activities, so only add the deal's own
 	lead_notes = {n.get("name") for n in notes}
 	deal_notes = [
-		n for n in get_linked_notes(name) + linked_calls.get("notes", []) if n.get("name") not in lead_notes
+		n
+		for n in get_linked_notes("CRM Deal", name) + linked_calls.get("notes", [])
+		if n.get("name") not in lead_notes
 	]
 	notes = notes + deal_notes
-	tasks = tasks + get_linked_tasks(name) + linked_calls.get("tasks", [])
+	tasks = tasks + get_linked_tasks("CRM Deal", name) + linked_calls.get("tasks", [])
 	attachments = attachments + get_attachments("CRM Deal", name)
 	activities += get_note_activities(deal_notes, is_lead=False)
 
@@ -193,16 +200,15 @@ def get_deal_activities(name: str):
 	return activities, calls, notes, tasks, attachments
 
 
-def get_lead_activities(name: str):
-	if not frappe.has_permission("CRM Lead", "read", name):
+def get_record_activities(doctype: str, name: str):
+	is_lead = doctype == "CRM Lead"
+	if not frappe.has_permission(doctype, "read", name):
 		frappe.throw(_("Not permitted"), frappe.PermissionError)
 
-	get_docinfo("", "CRM Lead", name)
+	get_docinfo("", doctype, name)
 	docinfo = frappe.response["docinfo"]
-	lead_meta = frappe.get_meta("CRM Lead")
-	lead_fields = {
-		field.fieldname: {"label": field.label, "options": field.options} for field in lead_meta.fields
-	}
+	meta = frappe.get_meta(doctype)
+	fields = {field.fieldname: {"label": field.label, "options": field.options} for field in meta.fields}
 	avoid_fields = [
 		"converted",
 		"response_by",
@@ -212,14 +218,14 @@ def get_lead_activities(name: str):
 		"first_responded_on",
 	]
 
-	doc = frappe.db.get_values("CRM Lead", name, ["creation", "owner"])[0]
+	doc = frappe.db.get_values(doctype, name, ["creation", "owner"])[0]
 	activities = [
 		{
 			"activity_type": "creation",
 			"creation": doc[0],
 			"owner": doc[1],
-			"data": _("created this lead"),
-			"is_lead": True,
+			"data": _("created this lead") if is_lead else _("created this record"),
+			"is_lead": is_lead,
 		}
 	]
 
@@ -231,7 +237,7 @@ def get_lead_activities(name: str):
 			continue
 
 		if change := data.get("changed")[0]:
-			field = lead_fields.get(change[0], None)
+			field = fields.get(change[0], None)
 
 			if not field or change[0] in avoid_fields or (not change[1] and not change[2]):
 				continue
@@ -273,7 +279,7 @@ def get_lead_activities(name: str):
 			"creation": version.creation,
 			"owner": version.owner,
 			"data": data,
-			"is_lead": True,
+			"is_lead": is_lead,
 			"options": field_option,
 		}
 		activities.append(activity)
@@ -286,7 +292,7 @@ def get_lead_activities(name: str):
 			"owner": comment.owner,
 			"content": comment.content,
 			"attachments": get_attachments("Comment", comment.name),
-			"is_lead": True,
+			"is_lead": is_lead,
 		}
 		activities.append(activity)
 
@@ -314,7 +320,7 @@ def get_lead_activities(name: str):
 				"delivery_status": communication.delivery_status,
 				"send_after": get_send_after(communication),
 			},
-			"is_lead": True,
+			"is_lead": is_lead,
 		}
 		activities.append(activity)
 
@@ -325,15 +331,16 @@ def get_lead_activities(name: str):
 			"creation": attachment_log.creation,
 			"owner": attachment_log.owner,
 			"data": parse_attachment_log(attachment_log.content, attachment_log.comment_type),
-			"is_lead": True,
+			"is_lead": is_lead,
 		}
 		activities.append(activity)
 
-	calls = get_linked_calls(name).get("calls", [])
-	notes = get_linked_notes(name) + get_linked_calls(name).get("notes", [])
-	tasks = get_linked_tasks(name) + get_linked_calls(name).get("tasks", [])
-	attachments = get_attachments("CRM Lead", name)
-	activities += get_note_activities(notes, is_lead=True)
+	linked_calls = get_linked_calls(doctype, name)
+	calls = linked_calls["calls"]
+	notes = get_linked_notes(doctype, name) + linked_calls.get("notes", [])
+	tasks = get_linked_tasks(doctype, name) + linked_calls.get("tasks", [])
+	attachments = get_attachments(doctype, name)
+	activities += get_note_activities(notes, is_lead=is_lead)
 
 	activities.sort(key=lambda x: x["creation"], reverse=True)
 	activities = handle_multiple_versions(activities)
@@ -433,10 +440,14 @@ def parse_grouped_versions(versions: list):
 	return version
 
 
-def get_linked_calls(name: str):
-	calls = frappe.db.get_all(
+def get_linked_calls(doctype: str, name: str):
+	if not frappe.has_permission("CRM Call Log", "read"):
+		return {"calls": [], "notes": [], "tasks": []}
+
+	calls = frappe.get_list(
 		"CRM Call Log",
-		filters={"reference_docname": name},
+		limit=0,
+		filters={"reference_doctype": doctype, "reference_docname": name},
 		fields=[
 			"name",
 			"caller",
@@ -457,12 +468,18 @@ def get_linked_calls(name: str):
 	)
 
 	linked_calls = frappe.db.get_all(
-		"Dynamic Link", filters={"link_name": name, "parenttype": "CRM Call Log"}, pluck="parent"
+		"Dynamic Link",
+		filters={"link_doctype": doctype, "link_name": name, "parenttype": "CRM Call Log"},
+		pluck="parent",
 	)
 
 	notes = []
 	tasks = []
 
+	if linked_calls:
+		linked_calls = frappe.get_list(
+			"CRM Call Log", filters={"name": ("in", linked_calls)}, pluck="name", limit=0
+		)
 	if linked_calls:
 		CallLog = frappe.qb.DocType("CRM Call Log")
 		Link = frappe.qb.DocType("Dynamic Link")
@@ -488,7 +505,7 @@ def get_linked_calls(name: str):
 				Link.link_name,
 			)
 			.join(Link, JoinType.inner)
-			.on(Link.parent == CallLog.name)
+			.on((Link.parent == CallLog.name) & (Link.parenttype == "CRM Call Log"))
 			.where(CallLog.name.isin(linked_calls))
 		)
 		_calls = query.run(as_dict=True)
@@ -503,9 +520,10 @@ def get_linked_calls(name: str):
 		if _calls:
 			calls = calls + _calls
 
-	if notes:
-		notes = frappe.db.get_all(
+	if notes and frappe.has_permission("FCRM Note", "read"):
+		notes = frappe.get_list(
 			"FCRM Note",
+			limit=0,
 			filters={"name": ("in", notes)},
 			fields=[
 				"name",
@@ -519,10 +537,13 @@ def get_linked_calls(name: str):
 				"creation",
 			],
 		)
+	else:
+		notes = []
 
-	if tasks:
-		tasks = frappe.db.get_all(
+	if tasks and frappe.has_permission("CRM Task", "read"):
+		tasks = frappe.get_list(
 			"CRM Task",
+			limit=0,
 			filters={"name": ("in", tasks)},
 			fields=[
 				"name",
@@ -535,16 +556,21 @@ def get_linked_calls(name: str):
 				"modified",
 			],
 		)
+	else:
+		tasks = []
 
 	calls = [parse_call_log(call) for call in calls] if calls else []
 
 	return {"calls": calls, "notes": notes, "tasks": tasks}
 
 
-def get_linked_notes(name: str):
-	notes = frappe.db.get_all(
+def get_linked_notes(doctype: str, name: str):
+	if not frappe.has_permission("FCRM Note", "read"):
+		return []
+	notes = frappe.get_list(
 		"FCRM Note",
-		filters={"reference_docname": name},
+		limit=0,
+		filters={"reference_doctype": doctype, "reference_docname": name},
 		fields=[
 			"name",
 			"title",
@@ -606,10 +632,13 @@ def get_note_activities(notes: list, is_lead: bool):
 	return activities
 
 
-def get_linked_tasks(name: str):
-	tasks = frappe.db.get_all(
+def get_linked_tasks(doctype: str, name: str):
+	if not frappe.has_permission("CRM Task", "read"):
+		return []
+	tasks = frappe.get_list(
 		"CRM Task",
-		filters={"reference_docname": name},
+		limit=0,
+		filters={"reference_doctype": doctype, "reference_docname": name},
 		fields=[
 			"name",
 			"title",

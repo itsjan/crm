@@ -5,6 +5,7 @@
     v-model:showFilesUploader="showFilesUploader"
     v-model:emailBox="emailBox"
     :title="title"
+    :hasWhatsAppTab="tabs.some(tab => tab.value === 'whatsapp')"
     :doc="doc"
     :whatsappBox="whatsappBox"
     :modalRef="modalRef"
@@ -630,8 +631,8 @@ let linkedRowOnLoad = linkedRow(route.hash)
 
 const all_activities = createResource({
   url: 'crm.api.activities.get_activities',
-  params: { name: props.docname },
-  cache: ['activity', props.docname],
+  params: { doctype: props.doctype, name: props.docname },
+  cache: ['activity', props.doctype, props.docname],
   auto: true,
   transform: ([versions, calls, notes, tasks, attachments]) => {
     return { versions, calls, notes, tasks, attachments }
@@ -663,7 +664,7 @@ const whatsappMessages = createResource({
 watch(
   whatsappEnabled,
   (enabled) => {
-    if (enabled) whatsappMessages.fetch()
+    if (enabled && props.tabs.some(tab => tab.value === 'whatsapp')) whatsappMessages.fetch()
   },
   { immediate: true },
 )
@@ -725,7 +726,7 @@ function handleDocinfoUpdate({ doc, key }) {
   if (doc.reference_name !== props.docname) return
 
   all_activities.reload()
-  _document.reload()
+  if (!_document.isDirty) _document.reload()
 }
 
 function sendTemplate(template) {

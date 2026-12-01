@@ -1,0 +1,38 @@
+msgid ""
+msgstr ""
+"Language: fi\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "More views"
+msgstr "Muut näkymät"
+
+msgid "Switch view"
+msgstr "Vaihda näkymää"
+
+msgid "Views"
+msgstr "Näkymät"
+
+msgid "Activity"
+msgstr "Tapahtuma"
+
+msgid "Emails"
+msgstr "Sähköpostit"
+
+msgid "Comments"
+msgstr "Kommentit"
+
+msgid "Data"
+msgstr "Tiedot"
+
+msgid "Calls"
+msgstr "Puhelut"
+
+msgid "Tasks"
+msgstr "Tehtävät"
+
+msgid "Notes"
+msgstr "Muistiinpanot"
+
+msgid "Attachments"
+msgstr "Liitteet"

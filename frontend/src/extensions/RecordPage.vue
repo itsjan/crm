@@ -11,7 +11,22 @@
           <Breadcrumbs :items="breadcrumbs" />
         </div>
         <Button
-          v-if="activeLinkedTab"
+          v-if="page.activity_tabs"
+          class="ml-auto shrink-0"
+          variant="solid"
+          :label="__('Save')"
+          :loading="formSave.loading"
+          @click="document.isDirty && formSave.submit()"
+        />
+        <Button
+          v-if="page.show_delete && permissions.data?.permissions?.delete"
+          theme="red"
+          icon-left="lucide-trash-2"
+          :label="__('Delete')"
+          @click="showDelete = true"
+        />
+        <Button
+          v-if="activeLinkedTab?.linked"
           class="shrink-0"
           :label="__(activeLinkedTab.linked.add_label || 'Add')"
           iconLeft="lucide-plus"
@@ -22,19 +37,21 @@
     <div class="flex min-h-0 flex-1 flex-col overflow-y-auto md:flex-row md:overflow-hidden">
       <component
         :is="narrow ? 'div' : Resizer"
-        class="flex shrink-0 flex-col border-b md:h-full md:overflow-hidden md:border-b-0 md:border-r"
+        :side="page.activity_tabs ? 'right' : 'left'"
+        class="flex shrink-0 flex-col border-b md:h-full md:overflow-hidden md:border-b-0"
+        :class="page.activity_tabs ? 'md:order-last md:border-l' : 'md:border-r'"
       >
         <h1 class="truncate border-b px-5 py-4 text-xl-semibold" :title="title">
           {{ title }}
         </h1>
         <SidePanelLayout
           v-if="sections.data"
-          :sections="sections.data"
+          :sections="sideSections"
           :recordLinks="recordLinks"
           :doctype="page.doctype"
           :docname="docname"
           @reload="sections.reload"
-          @beforeFieldChange="saveFieldChange"
+          @beforeFieldChange="onSideFieldChange"
         />
         <ErrorPage
           v-else-if="sections.error"
@@ -46,27 +63,72 @@
           {{ __('Loading...') }}
         </div>
       </component>
-      <Tabs
-        v-if="tabs.length"
-        v-model="activeTab"
-        as="div"
-        :tabs="tabs"
-        class="flex min-h-52 min-w-0 flex-1 flex-col overflow-hidden [&_[role='tablist']]:min-h-[45px] [&_[role='tablist']]:px-5 [&>[data-slot=tab-panel]]:min-h-0 [&>[data-slot=tab-panel]]:grow [&>[data-slot=tab-panel]]:overflow-auto"
-      >
-        <template #tab-suffix="{ tab, active }">
-          <Badge
-            :class="active ? 'bg-surface-gray-10' : 'bg-gray-600'"
-            variant="solid"
-            theme="gray"
-            size="sm"
-          >
-            {{ unref(tab.count) }}
-          </Badge>
-        </template>
-        <template #tab-panel="{ tab }">
-          <LinkedTab :tab="tab" :header="false" />
-        </template>
-      </Tabs>
+      <div v-if="tabs.length || page.form_fields?.length" class="flex min-w-0 flex-1 flex-col overflow-auto">
+        <section
+          v-if="page.form_fields?.length && !page.activity_tabs"
+          class="min-w-0 shrink-0 px-4 py-5 sm:px-8"
+        >
+          <div class="mb-4 flex items-center justify-between gap-3">
+            <h2 class="text-xl-semibold">{{ __(page.label_singular || page.label) }}</h2>
+            <Button
+              variant="solid"
+              :label="__('Save')"
+              :loading="formSave.loading"
+              :disabled="!document.isDirty"
+              @click="formSave.submit()"
+            />
+          </div>
+          <p v-if="formSave.error" role="alert" class="mb-3 text-ink-red-3">{{ formSave.error.messages?.[0] || formSave.error.message }}</p>
+          <FieldLayout
+            v-if="formTabs.length"
+            :tabs="formTabs"
+            :data="document.doc"
+            :doctype="page.doctype"
+            :docname="docname"
+          />
+        </section>
+        <p v-if="page.activity_tabs && formSave.error" role="alert" class="px-4 py-2 text-ink-red-3">{{ formSave.error.messages?.[0] || formSave.error.message }}</p>
+        <component
+          :is="responsiveTabs ? ResponsiveRecordTabs : Tabs"
+          v-if="tabs.length"
+          v-model="activeTab"
+          as="div"
+          :tabs="tabs"
+          :class="{ 'activity-tabs': page.activity_tabs && !responsiveTabs }"
+          class="flex min-h-52 min-w-0 flex-1 flex-col overflow-hidden [&_[role='tablist']]:min-h-[45px] [&_[role='tablist']]:px-5 [&>[data-slot=tab-panel]]:min-h-0 [&>[data-slot=tab-panel]]:grow [&>[data-slot=tab-panel]]:overflow-auto"
+        >
+          <template #tab-suffix="{ tab, active }">
+            <Badge
+              v-if="tab.linked"
+              :class="active ? 'bg-surface-gray-10' : 'bg-gray-600'"
+              variant="solid"
+              theme="gray"
+              size="sm"
+            >
+              {{ unref(tab.count) }}
+            </Badge>
+          </template>
+          <template #tab-panel="{ tab }">
+            <LinkedTab v-if="tab.linked" :key="tab.value" :tab="tab" :header="false" />
+            <section v-else-if="tab.value === 'data'" class="record-data min-w-0 px-4 py-5 sm:px-6">
+              <FieldLayout
+                v-if="formTabs.length"
+                :tabs="formTabs"
+                :data="document.doc"
+                :doctype="page.doctype"
+                :docname="docname"
+              />
+            </section>
+            <Activities
+              v-else
+              v-model:activeTab="activeTab"
+              :doctype="page.doctype"
+              :docname="docname"
+              :tabs="tabs"
+            />
+          </template>
+        </component>
+      </div>
       <EmptyState
         v-else-if="!narrow"
         :name="page.label"
@@ -74,6 +136,14 @@
         :description="__('The record details are in the side panel.')"
       />
     </div>
+    <Dialog v-model:open="showDelete" :title="__('Delete')">
+      <p>{{ __('Are you sure you want to delete {0}?', [title]) }}</p>
+      <p v-if="deleteError" role="alert" class="mt-2 text-ink-red-3">{{ deleteError }}</p>
+      <template #actions>
+        <Button :label="__('Cancel')" :disabled="deleting" @click="showDelete = false" />
+        <Button theme="red" variant="solid" :label="__('Delete')" :loading="deleting" @click="deleteRecord" />
+      </template>
+    </Dialog>
   </template>
   <div v-else class="flex flex-1 items-center justify-center gap-3" role="status">
     <LoadingIndicator class="h-6 w-6" />
@@ -88,13 +158,21 @@ import LoadingIndicator from '@/components/Icons/LoadingIndicator.vue'
 import LayoutHeader from '@/components/LayoutHeader.vue'
 import EmptyState from '@/components/ListViews/EmptyState.vue'
 import Resizer from '@/components/Resizer.vue'
+import FieldLayout from '@/components/FieldLayout/FieldLayout.vue'
 import SidePanelLayout from '@/components/SidePanelLayout.vue'
-import { useDocument } from '@/data/document'
+import { useRouter } from 'vue-router'
+import { useDocument, markDocumentAsDeleted, unmarkDocumentAsDeleted, expireDeletionMarker } from '@/data/document'
 import { getMeta } from '@/stores/meta'
 import { getSettings } from '@/stores/settings'
-import { call, createResource, Breadcrumbs, Tabs, usePageMeta } from 'frappe-ui'
+import { htmlToText, sanitizeHTML } from '@/utils'
+import { call, createResource, Dialog, Breadcrumbs, Tabs, usePageMeta } from 'frappe-ui'
 import { computed, ref, shallowRef, unref, watch } from 'vue'
+import { saveRecord } from './saveRecord'
 import LinkedTab from './LinkedTab.vue'
+import ResponsiveRecordTabs from './ResponsiveRecordTabs.vue'
+import Activities from '@/components/Activities/Activities.vue'
+import { activityTabs } from '@/components/Activities/activityTabs'
+import { useRecordTab } from '@/extensions/useRecordTab'
 import { linkedTabs } from './linkedTabs'
 import { getParentPage, getRecordRoute } from './pages'
 
@@ -103,11 +181,39 @@ const props = defineProps({
   docname: { type: String, required: true },
 })
 
+const responsiveTabs = computed(() => props.page.activity_tabs && window.responsive_record_tabs)
 const narrow = useMediaQuery('(max-width: 767px)')
 const { brand } = getSettings()
-const { document } = useDocument(props.page.doctype, props.docname)
+const { document, permissions } = useDocument(props.page.doctype, props.docname)
 const { doctypeMeta } = getMeta(props.page.doctype)
 const title = computed(() => document.doc?.[props.page.title_field] || props.docname)
+
+const router = useRouter()
+const showDelete = ref(false)
+const deleting = ref(false)
+const deleteError = ref('')
+watch(showDelete, () => { deleteError.value = '' })
+
+async function deleteRecord() {
+  if (deleting.value) return
+  const { doctype, label } = props.page
+  const name = props.docname
+  const destination = parentBreadcrumbs.value.at(-1)?.route || { name: label }
+  deleting.value = true
+  markDocumentAsDeleted(doctype, name)
+  try {
+    await call('frappe.client.delete', { doctype, name })
+  } catch (err) {
+    unmarkDocumentAsDeleted(doctype, name)
+    deleteError.value = err.messages?.[0] || err.message
+    return
+  } finally {
+    deleting.value = false
+  }
+  expireDeletionMarker(doctype, name)
+  showDelete.value = false
+  await router.replace(destination)
+}
 
 const loadError = computed(() => document.get.error)
 const errorTitle = computed(() => {
@@ -133,8 +239,40 @@ const sections = createResource({
   params: { doctype: props.page.doctype },
 })
 
+const formSave = createResource({
+  url: 'frappe.client.save',
+  resourceFetcher: ({ url }) => saveRecord(props.page, document.doc, url),
+  onSuccess: (saved) => saved && document.reload(),
+})
+
+const formTabs = computed(() => {
+  if (!doctypeMeta.value || !props.page.form_fields?.length) return []
+  const fields = props.page.form_fields
+    .map((name) => doctypeMeta.value.fields.find((field) => field.fieldname === name))
+    .filter(Boolean)
+    .map((field) => field.fieldtype === 'Text Editor' ? { ...field, updateOnInput: true } : field)
+  return [{ name: 'record', sections: [{ name: 'details', columns: [{ fields }] }] }]
+})
+
+const sideSections = computed(() => {
+  if (!props.page.form_fields?.length) return sections.data
+  return sections.data?.map((section) => ({
+    ...section,
+    columns: section.columns.map((column) => ({
+      ...column,
+      fields: column.fields.filter((field) =>
+        field.fieldname !== props.page.form_button && !props.page.form_fields.includes(field.fieldname)
+      ),
+    })),
+  }))
+})
+
+function onSideFieldChange() {
+  if (!props.page.form_fields?.length) return saveFieldChange()
+}
+
 const tabs = shallowRef([])
-const activeTab = ref('')
+const activeTab = useRecordTab(props.page.doctype, props.docname, tabs, props.page.activity_tabs ? 'data' : '')
 const activeLinkedTab = computed(() => tabs.value.find((tab) => tab.value === activeTab.value))
 
 watch(
@@ -142,8 +280,8 @@ watch(
   (name) => {
     if (!name) return
     sections.fetch()
-    tabs.value = linkedTabs(props.page.doctype, name)
-    activeTab.value = tabs.value[0]?.value || ''
+    const linked = linkedTabs(props.page.doctype, name)
+    tabs.value = props.page.activity_tabs ? [...activityTabs(), ...linked] : linked
   },
   { immediate: true },
 )
@@ -222,10 +360,29 @@ async function getParentBreadcrumbs(doc, page, seen, meta) {
     items.push(...(await getParentBreadcrumbs(record, parentPage, seen, parentMeta)))
     items.push({
       label: record[parentPage.title_field] || name,
-      description: parentPage.description_field && record[parentPage.description_field]?.trim(),
+      description: parentPage.description_field && htmlToText(sanitizeHTML(record[parentPage.description_field] || '')).trim(),
       route: getRecordRoute(doctype, name),
     })
   }
   return items
 }
 </script>
+
+<style scoped>
+.activity-tabs :deep([data-slot="tab-list"]) {
+  overflow-x: auto;
+}
+.activity-tabs :deep([role="tab"]) {
+  flex-shrink: 0;
+}
+.activity-tabs > :deep([role="tabpanel"]:not([hidden])) {
+  display: flex;
+  flex-direction: column;
+}
+.record-data :deep(.field:has(.grid-header)) {
+  overflow-x: auto;
+}
+.record-data :deep(.field:has(.grid-header) > .flex-col) {
+  min-width: 42rem;
+}
+</style>

@@ -358,14 +358,8 @@ import ErrorPage from '@/components/ErrorPage.vue'
 import Icon from '@/components/Icon.vue'
 import Resizer from '@/components/Resizer.vue'
 import LoadingIndicator from '@/components/Icons/LoadingIndicator.vue'
-import ActivityIcon from '@/components/Icons/ActivityIcon.vue'
-import EmailIcon from '@/components/Icons/EmailIcon.vue'
 import Email2Icon from '@/components/Icons/Email2Icon.vue'
-import CommentIcon from '@/components/Icons/CommentIcon.vue'
-import DetailsIcon from '@/components/Icons/DetailsIcon.vue'
 import PhoneIcon from '@/components/Icons/PhoneIcon.vue'
-import TaskIcon from '@/components/Icons/TaskIcon.vue'
-import NoteIcon from '@/components/Icons/NoteIcon.vue'
 import WhatsAppIcon from '@/components/Icons/WhatsAppIcon.vue'
 import IndicatorIcon from '@/components/Icons/IndicatorIcon.vue'
 import LinkIcon from '@/components/Icons/LinkIcon.vue'
@@ -375,6 +369,7 @@ import AttachmentIcon from '@/components/Icons/AttachmentIcon.vue'
 import FileTextIcon from '@/components/Icons/FileTextIcon.vue'
 import LayoutHeader from '@/components/LayoutHeader.vue'
 import Activities from '@/components/Activities/Activities.vue'
+import { activityTabs } from '@/components/Activities/activityTabs'
 import LinkedTab from '@/extensions/LinkedTab.vue'
 import { linkedTabs } from '@/extensions/linkedTabs'
 import OrganizationModal from '@/components/Modals/OrganizationModal.vue'
@@ -760,54 +755,7 @@ const dealLinkedTabs = linkedTabs('CRM Deal', props.dealId)
 
 const tabs = computed(() => {
   let tabOptions = [
-    {
-      name: 'Activity',
-      value: 'activity',
-      label: __('Activity'),
-      iconLeft: ActivityIcon,
-    },
-    {
-      name: 'Emails',
-      value: 'emails',
-      label: __('Emails'),
-      iconLeft: EmailIcon,
-    },
-    {
-      name: 'Comments',
-      value: 'comments',
-      label: __('Comments'),
-      iconLeft: CommentIcon,
-    },
-    {
-      name: 'Data',
-      value: 'data',
-      label: __('Data'),
-      iconLeft: DetailsIcon,
-    },
-    {
-      name: 'Calls',
-      value: 'calls',
-      label: __('Calls'),
-      iconLeft: PhoneIcon,
-    },
-    {
-      name: 'Tasks',
-      value: 'tasks',
-      label: __('Tasks'),
-      iconLeft: TaskIcon,
-    },
-    {
-      name: 'Notes',
-      value: 'notes',
-      label: __('Notes'),
-      iconLeft: NoteIcon,
-    },
-    {
-      name: 'Attachments',
-      value: 'attachments',
-      label: __('Attachments'),
-      iconLeft: AttachmentIcon,
-    },
+    ...activityTabs(),
     {
       name: 'WhatsApp',
       value: 'whatsapp',
