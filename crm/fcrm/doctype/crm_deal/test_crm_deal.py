@@ -1,12 +1,20 @@
 # Copyright (c) 2023, Frappe Technologies Pvt. Ltd. and Contributors
 # See license.txt
 
+from unittest.mock import patch
+
 import frappe
 from frappe.desk.form.assign_to import add as assign_add
 from frappe.desk.form.assign_to import remove as assign_remove
 from frappe.permissions import add_permission, update_permission_property
 
-from crm.api.doc import get_assigned_users, get_linked_docs_of_document, remove_assignments
+from crm.api.doc import (
+	delete_bulk_docs,
+	get_assigned_users,
+	get_linked_docs_of_document,
+	remove_assignments,
+	remove_linked_doc_reference,
+)
 from crm.fcrm.doctype.crm_deal.api import get_deal_contacts
 from crm.fcrm.doctype.crm_deal.crm_deal import (
 	add_contact,
@@ -53,6 +61,50 @@ class TestCRMDeal(FrappeTestCase):
 		primary_contacts = [c for c in deal.contacts if c.is_primary == 1]
 		self.assertEqual(len(primary_contacts), 1)
 		self.assertEqual(primary_contacts[0].contact, contact2.name)
+
+	def test_unlink_contact_preserves_other_links(self):
+		user = "crm.user1@example.com"
+		selected = create_test_contact(first_name="Selected").name
+		other = create_test_contact(first_name="Remaining").name
+		deal = create_test_deal(
+			deal_owner=user,
+			contact=other,
+			contacts=[{"contact": selected}, {"contact": other, "is_primary": 1}],
+		)
+		remaining_row = deal.contacts[1].name
+		items = [{"doctype": deal.doctype, "docname": deal.name}]
+
+		frappe.set_user(create_test_user_without_deal_access())
+		remove_linked_doc_reference(items, remove_contact=True, contact=selected)
+		self.assertEqual(len(deal.reload().contacts), 2)
+
+		frappe.set_user(user)
+		with self.assertRaises(frappe.ValidationError):
+			remove_linked_doc_reference(items, remove_contact=True)
+		for _ in range(2):
+			remove_linked_doc_reference(items, remove_contact=True, contact=selected)
+			deal.reload()
+			self.assertEqual(deal.contact, other)
+			self.assertEqual(
+				[(r.name, r.contact, r.is_primary) for r in deal.contacts], [(remaining_row, other, 1)]
+			)
+		self.assertTrue(frappe.db.exists("Contact", selected))
+
+		remove_linked_doc_reference(items, remove_contact=True, contact=other)
+		self.assertFalse(deal.reload().contact)
+		self.assertEqual(deal.contacts, [])
+
+	def test_bulk_contact_unlink_preserves_unselected_contact(self):
+		user = "crm.user1@example.com"
+		names = [create_test_contact(first_name=name).name for name in ("First", "Second", "Third")]
+		deal = create_test_deal(deal_owner=user, contacts=[{"contact": name} for name in names])
+		frappe.set_user(user)
+		# Exercise the CRM unlink phase without committing the test transaction.
+		with patch("frappe.desk.reportview.delete_bulk") as delete_selected:
+			delete_bulk_docs("Contact", frappe.as_json(names[:2]))
+		delete_selected.assert_called_once_with("Contact", names[:2])
+		self.assertEqual([row.contact for row in deal.reload().contacts], names[2:])
+		self.assertTrue(frappe.db.exists("Contact", names[2]))
 
 	def test_set_primary_email_mobile_no(self):
 		"""Test that email and mobile are set from primary contact"""

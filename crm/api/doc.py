@@ -812,25 +812,37 @@ def remove_doc_link(doctype, docname):
 		pass
 
 
-def remove_contact_link(doctype, docname):
-	if not doctype or not docname:
-		return
+def remove_contact_link(doctype, docname, contact):
+	doc = frappe.get_doc(doctype, docname)
+	direct_field = doc.meta.get_field("contact")
+	clear_direct = (
+		doc.get("contact") == contact
+		and direct_field
+		and direct_field.fieldtype == "Link"
+		and direct_field.options == "Contact"
+	)
+	rows = []
+	child_type = doc.get_table_field_doctype("contacts")
+	if child_type:
+		row_field = frappe.get_meta(child_type).get_field("contact")
+		if row_field and row_field.fieldtype == "Link" and row_field.options == "Contact":
+			rows = doc.get("contacts", {"contact": contact})
 
-	try:
-		linked_doc_data = frappe.get_doc(doctype, docname)
-		linked_doc_data.update(
-			{
-				"contact": None,
-				"contacts": [],
-			}
-		)
-		linked_doc_data.save(ignore_permissions=True)
-	except (frappe.DoesNotExistError, frappe.ValidationError):
-		pass
+	if clear_direct or rows:
+		if clear_direct:
+			doc.contact = None
+		for row in rows:
+			doc.remove(row)
+		doc.save()
 
 
 @frappe.whitelist()
-def remove_linked_doc_reference(items: str | list, remove_contact: bool = False, delete: bool = False):
+def remove_linked_doc_reference(
+	items: str | list, remove_contact: bool = False, delete: bool = False, contact: str | None = None
+):
+	if remove_contact and not contact:
+		frappe.throw(_("{0} is required").format(_("Contact")))
+
 	if isinstance(items, str):
 		items = frappe.parse_json(items)
 
@@ -843,7 +855,7 @@ def remove_linked_doc_reference(items: str | list, remove_contact: bool = False,
 
 		try:
 			if remove_contact:
-				remove_contact_link(item["doctype"], item["docname"])
+				remove_contact_link(item["doctype"], item["docname"], contact)
 			else:
 				remove_doc_link(item["doctype"], item["docname"])
 			if delete:
@@ -888,6 +900,7 @@ def delete_bulk_docs(doctype: str, items: str | list, delete_linked: bool = Fals
 						}
 					],
 					remove_contact=doctype == "Contact",
+					contact=doc if doctype == "Contact" else None,
 					delete=delete_linked,
 				)
 		except Exception as e:
