@@ -8,7 +8,8 @@
     <LayoutHeader>
       <header class="flex h-10.5 min-w-0 items-center justify-between gap-2 py-[7px] pl-2 sm:pl-5">
         <div class="min-w-0 overflow-x-auto">
-          <Breadcrumbs :items="breadcrumbs" />
+          <RecordViewBreadcrumbs v-if="page.record_views" :page="page" :items="breadcrumbs" />
+          <Breadcrumbs v-else :items="breadcrumbs" />
         </div>
         <Button
           v-if="page.activity_tabs"
@@ -170,6 +171,7 @@ import { computed, ref, shallowRef, unref, watch } from 'vue'
 import { saveRecord } from './saveRecord'
 import LinkedTab from './LinkedTab.vue'
 import ResponsiveRecordTabs from './ResponsiveRecordTabs.vue'
+import RecordViewBreadcrumbs from './RecordViewBreadcrumbs.vue'
 import Activities from '@/components/Activities/Activities.vue'
 import { activityTabs } from '@/components/Activities/activityTabs'
 import { useRecordTab } from '@/extensions/useRecordTab'
