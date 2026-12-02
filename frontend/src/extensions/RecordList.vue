@@ -81,18 +81,10 @@ import ViewBreadcrumbs from '@/components/ViewBreadcrumbs.vue'
 import ViewControls from '@/components/ViewControls.vue'
 import { createDocument } from '@/composables/document'
 import { useDocument } from '@/data/document'
-import { timestampCell } from '@/composables/useTimelinePreferences'
-import { getMeta } from '@/stores/meta'
-import { usersStore } from '@/stores/users'
-import { formatDate } from '@/utils'
 import { computed, ref } from 'vue'
 import RecordListView from './RecordListView.vue'
 
 const props = defineProps({ page: { type: Object, required: true } })
-const { getFormattedPercent, getFormattedFloat, getFormattedCurrency } =
-  getMeta(props.page.doctype)
-const { getUser } = usersStore()
-
 const recordListView = ref(null)
 const viewControls = ref(null)
 const list = ref({})
@@ -100,32 +92,7 @@ const loadMore = ref(1)
 const triggerResize = ref(1)
 const updatedPageCount = ref(20)
 
-const rows = computed(() => {
-  const data = list.value.data
-  if (!data) return []
-
-  return data.data.map((doc) => {
-    const row = { ...doc }
-    for (const column of data.columns) {
-      row[column.key] = formatCell(doc, column)
-    }
-    return row
-  })
-})
-
-function formatCell(doc, { key, type, options }) {
-  const value = doc[key]
-  if (value == null || value === '') return value
-  if (key === 'modified' || key === 'creation') return timestampCell(value)
-  if (type === 'Date' || type === 'Datetime') {
-    return formatDate(value, '', true, type === 'Datetime')
-  }
-  if (type === 'Link' && options === 'User') return getUser(value).full_name
-  if (type === 'Currency') return getFormattedCurrency(key, doc)
-  if (type === 'Float') return getFormattedFloat(key, doc)
-  if (type === 'Percent') return getFormattedPercent(key, doc)
-  return value
-}
+const rows = computed(() => list.value.data?.data || [])
 
 function openCreate() {
   const doctype = props.page.doctype

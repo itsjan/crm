@@ -1,9 +1,10 @@
 <template>
   <ListView
     :columns="columns"
-    :rows="rows"
+    :rows="formattedRows"
     :options="{
-      getRowRoute: (row) => getRecordRoute(doctype, row.name),
+      getRowRoute: options.onRowClick ? undefined : (row) => getRecordRoute(doctype, row.name),
+      onRowClick: options.onRowClick,
       selectable: options.selectable,
       showTooltip: options.showTooltip,
       resizeColumn: options.resizeColumn,
@@ -37,7 +38,7 @@
     <ListRows
       v-slot="{ idx, column, item, row }"
       class="mx-3 sm:mx-5"
-      :rows="rows"
+      :rows="formattedRows"
       :doctype="doctype"
     >
       <ListRowItem :item="item" :align="column.align" class="overflow-hidden">
@@ -112,7 +113,7 @@
                 })
             "
           >
-            {{ getLabel(label, column) }}
+            {{ getLabel(label, column, row) }}
           </div>
         </template>
       </ListRowItem>
@@ -137,6 +138,7 @@
     @loadMore="emit('loadMore')"
   />
   <ListBulkActions
+    v-if="options.selectable"
     ref="listBulkActionsRef"
     v-model="list"
     :doctype="doctype"
@@ -151,8 +153,11 @@ import HeartIcon from '@/components/Icons/HeartIcon.vue'
 import RatingInput from '@/components/Controls/RatingInput.vue'
 import ListBulkActions from '@/components/ListBulkActions.vue'
 import ListRows from '@/components/ListViews/ListRows.vue'
-import { isTranslatable, formatDuration } from '@/utils'
+import { isTranslatable, formatDuration, formatDate } from '@/utils'
 import { Tooltip, Dropdown } from 'frappe-ui'
+import { timestampCell } from '@/composables/useTimelinePreferences'
+import { getMeta } from '@/stores/meta'
+import { usersStore } from '@/stores/users'
 import { getRecordRoute } from './pages'
 import {
   ListView,
@@ -165,7 +170,7 @@ import {
 import { sessionStore } from '@/stores/session'
 import { ref, computed, watch } from 'vue'
 
-defineProps({
+const props = defineProps({
   doctype: { type: String, required: true },
   rows: { type: Array, required: true },
   columns: { type: Array, required: true },
@@ -194,12 +199,35 @@ const emit = defineEmits([
 const pageLengthCount = defineModel({ type: Number })
 const list = defineModel('list', { type: Object })
 
+const { getFormattedPercent, getFormattedFloat, getFormattedCurrency } = getMeta(props.doctype)
+const { getUser } = usersStore()
+const formattedRows = computed(() => props.rows.map((doc) => {
+  const row = { ...doc }
+  for (const column of props.columns) row[column.key] = formatCell(doc, column)
+  return row
+}))
+
+function formatCell(doc, { key, type, options }) {
+  const value = doc[key]
+  if (value == null || value === '') return value
+  if (key === 'modified' || key === 'creation') return timestampCell(value)
+  if (type === 'Date' || type === 'Datetime') {
+    return formatDate(value, '', true, type === 'Datetime')
+  }
+  if (type === 'Link' && options === 'User') return getUser(value).full_name
+  if (type === 'Currency') return getFormattedCurrency(key, doc)
+  if (type === 'Float') return getFormattedFloat(key, doc)
+  if (type === 'Percent') return getFormattedPercent(key, doc)
+  return value
+}
+
 function onColumnWidthUpdated({ width, save }, column) {
   column.width = width
   if (save) emit('columnWidthUpdated', column)
 }
 
-function getLabel(label, column) {
+function getLabel(label, column, row) {
+  if (props.options.cellLabel) label = props.options.cellLabel(row.name, column.key, label)
   if (column.type === 'Duration') return formatDuration(label)
   if (column.type === 'Select' || (column.options && isTranslatable(column.options))) {
     return __(label)

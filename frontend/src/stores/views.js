@@ -26,13 +26,14 @@ export const viewsStore = defineStore('crm-views', (doctype) => {
       publicViews.value = []
       // Reset per-doctype defaults before repopulating
       Object.keys(defaultViews).forEach((k) => delete defaultViews[k])
+      const recordRoutes = new Set((window.pages || []).filter((p) => p.record_views?.doctype).map((p) => p.doctype))
       for (let view of views) {
         viewsByName[view.name] = view
         view.type = view.type || 'list'
-        if (view.pinned) {
+        if (view.pinned && !recordRoutes.has(view.route_name)) {
           pinnedViews.value?.push(view)
         }
-        if (view.public) {
+        if (view.public && !recordRoutes.has(view.route_name)) {
           publicViews.value?.push(view)
         }
         if (view.is_standard && view.dt) {
@@ -62,7 +63,7 @@ export const viewsStore = defineStore('crm-views', (doctype) => {
       ...homeRoutePriority,
       ...Object.keys(defaultViews).sort(),
     ]
-    const route = candidates.find((r) => defaultViews[r])
+    const route = candidates.find((r) => defaultViews[r] && !(window.pages || []).some((p) => p.doctype === r && p.record_views?.doctype))
     return route ? defaultViews[route] : null
   }
 

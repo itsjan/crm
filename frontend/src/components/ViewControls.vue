@@ -33,10 +33,10 @@
             :tooltip="__('Refresh')"
             icon="lucide-refresh-ccw"
             :loading="isLoading"
-            @click="reload()"
+            @click="refresh()"
           />
           <GroupBy
-            v-if="route.params.viewType === 'group_by'"
+            v-if="selectedType === 'group_by'"
             v-model="list"
             :doctype="doctype"
             :hideLabel="isMobileView"
@@ -49,20 +49,21 @@
             @update="updateFilter"
           />
           <SortBy
-            v-if="route.params.viewType !== 'kanban'"
+            v-if="!['kanban', 'tree'].includes(selectedType)"
             v-model="list"
             :doctype="doctype"
             :hideLabel="isMobileView"
             @update="updateSort"
           />
           <KanbanSettings
-            v-if="route.params.viewType === 'kanban'"
+            v-if="selectedType === 'kanban'"
             v-model="list"
             :doctype="doctype"
+            :fixedColumn="options.columnField"
             @update="updateKanbanSettings"
           />
           <ColumnSettings
-            v-else-if="!options.hideColumnsButton"
+            v-else-if="!options.hideColumnsButton && selectedType !== 'tree'"
             v-model="list"
             :doctype="doctype"
             :hideLabel="isMobileView"
@@ -71,7 +72,7 @@
         </div>
       </div>
       <div
-        v-if="viewUpdated && route.query.view && (!view.public || isManager())"
+        v-if="viewUpdated && selectedName && (!view.public || isManager())"
         class="flex flex-row-reverse items-center gap-2 border-r pr-2"
       >
         <Button :label="__('Cancel')" @click="cancelChanges" />
@@ -168,7 +169,7 @@
     <div class="-ml-2 h-[70%] border-l" />
     <div class="flex items-center gap-2">
       <div
-        v-if="viewUpdated && route.query.view && (!view.public || isManager())"
+        v-if="viewUpdated && selectedName && (!view.public || isManager())"
         class="flex items-center gap-2 border-r pr-2"
       >
         <Button :label="__('Cancel')" @click="cancelChanges" />
@@ -186,10 +187,10 @@
           :tooltip="__('Refresh')"
           icon="lucide-refresh-ccw"
           :loading="isLoading"
-          @click="reload()"
+          @click="refresh()"
         />
         <GroupBy
-          v-if="route.params.viewType === 'group_by'"
+          v-if="selectedType === 'group_by'"
           v-model="list"
           :doctype="doctype"
           @update="updateGroupBy"
@@ -201,25 +202,26 @@
           @update="updateFilter"
         />
         <SortBy
-          v-if="route.params.viewType !== 'kanban'"
+          v-if="!['kanban', 'tree'].includes(selectedType)"
           v-model="list"
           :doctype="doctype"
           @update="updateSort"
         />
         <KanbanSettings
-          v-if="route.params.viewType === 'kanban'"
+          v-if="selectedType === 'kanban'"
           v-model="list"
           :doctype="doctype"
+          :fixedColumn="options.columnField"
           @update="updateKanbanSettings"
         />
         <ColumnSettings
-          v-else-if="!options.hideColumnsButton"
+          v-else-if="!options.hideColumnsButton && selectedType !== 'tree'"
           v-model="list"
           :doctype="doctype"
           @update="(isDefault) => updateColumns(isDefault)"
         />
         <Dropdown
-          v-if="route.params.viewType !== 'kanban' || isManager()"
+          v-if="(!record && selectedType !== 'kanban') || isManager()"
           align="end"
           :options="[
             {
@@ -235,17 +237,17 @@
                       params: { doctype: doctype },
                     }),
                   condition: () =>
-                    !options.hideColumnsButton &&
+                    !record && !options.hideColumnsButton &&
                     doctype !== 'Data Import' &&
-                    route.params.viewType !== 'kanban',
+                    selectedType !== 'kanban',
                 },
                 {
                   label: __('Export'),
                   icon: () => h(ExportIcon, { class: 'h-4 w-4' }),
                   onClick: () => (showExportDialog = true),
                   condition: () =>
-                    !options.hideColumnsButton &&
-                    route.params.viewType !== 'kanban',
+                    !record && !options.hideColumnsButton &&
+                    selectedType !== 'kanban',
                 },
                 {
                   label: __('Customize Quick Filters'),
@@ -275,11 +277,7 @@
       afterCreate: async (v) => {
         await reloadView()
         viewUpdated = false
-        router.push({
-          name: route.name,
-          params: { viewType: v.type || 'list' },
-          query: { view: v.name },
-        })
+        navigateView(v.type || 'list', v.name)
       },
       afterUpdate: () => {
         viewUpdated = false
@@ -400,6 +398,7 @@ const props = defineProps({
   doctype: { type: String, required: true },
   filters: { type: Object, default: () => ({}) },
   // names the page's own `filters` in a chip that emits clearFilters
+  record: { type: Object, default: null },
   filtersLabel: { type: String, default: '' },
   options: {
     type: Object,
@@ -411,7 +410,7 @@ const props = defineProps({
   },
 })
 
-const emit = defineEmits(['clearFilters'])
+const emit = defineEmits(['clearFilters', 'selectView', 'refresh'])
 
 const { brand } = getSettings()
 const { $dialog, $socket } = globalStore()
@@ -432,6 +431,17 @@ const updatedPageCount = defineModel('updatedPageCount', { type: Boolean })
 
 const route = useRoute()
 const router = useRouter()
+
+// fund: an embedded collection keeps the record route while switching its child views.
+const selectedType = computed(() => props.record ? props.options.type : route.params.viewType)
+const selectedName = computed(() => props.record ? props.options.viewName : route.query.view)
+function navigateView(type, name) {
+  if (props.record) {
+    emit('selectView', type, name, list.value?.params?.filters || {})
+  } else {
+    router.push({ name: route.name, params: { viewType: type }, query: name ? { view: name } : {} })
+  }
+}
 
 const defaultFilters = computed(() => ({
   ...props.filters,
@@ -456,8 +466,13 @@ const defaultParams = ref('')
 const viewUpdated = ref(false)
 const showViewModal = ref(false)
 
+function selectedView() {
+  const view = getView(selectedName.value, selectedType.value, props.doctype)
+  return !props.record || view?.dt === props.doctype ? view : null
+}
+
 function getViewType() {
-  let viewType = route.params.viewType || 'list'
+  let viewType = selectedType.value || 'list'
   let types = {
     list: {
       name: 'list',
@@ -476,11 +491,12 @@ function getViewType() {
     },
   }
 
-  return types[viewType]
+  if (viewType === 'tree') return { name: 'tree', label: __('Tree'), icon: 'lucide-list-tree' }
+  return types[viewType] || types.list
 }
 
 const currentView = computed(() => {
-  let _view = getView(route.query.view, route.params.viewType, props.doctype)
+  let _view = selectedView()
   return {
     name: _view?.name || getViewType().name,
     label:
@@ -546,16 +562,18 @@ watch(updatedPageCount, (value) => {
   updatePageLength(value)
 })
 
+let carriedFilters = props.record && !selectedName.value ? props.options.initialFilters : null
+
 function getParams() {
-  let _view = getView(route.query.view, route.params.viewType, props.doctype)
+  let _view = selectedView()
   const view_name = _view?.name || ''
-  const view_type = _view?.type || route.params.viewType || 'list'
-  const filters = (_view?.filters && JSON.parse(_view.filters)) || {}
+  const view_type = _view?.type || selectedType.value || 'list'
+  const filters = carriedFilters ?? ((_view?.filters && JSON.parse(_view.filters)) || {})
   const order_by = _view?.order_by || 'modified desc'
   const group_by_field = _view?.group_by_field || 'owner'
   const columns = _view?.columns || ''
   const rows = _view?.rows || ''
-  const column_field = _view?.column_field || 'status'
+  const column_field = props.options.columnField || _view?.column_field || 'status'
   const title_field = _view?.title_field || ''
   const kanban_columns = _view?.kanban_columns || ''
   const kanban_fields = _view?.kanban_fields || ''
@@ -584,6 +602,7 @@ function getParams() {
     doctype: props.doctype,
     filters: filters,
     order_by: order_by,
+    ...(props.record && { record: props.record }),
     default_filters: defaultFilters.value,
     view: {
       custom_view_name: view_name,
@@ -596,7 +615,7 @@ function getParams() {
     kanban_fields: kanban_fields,
     columns: columns,
     rows: rows,
-    page_length: pageLength.value,
+    page_length: view_type === 'tree' ? 0 : pageLength.value,
     page_length_count: pageLengthCount.value,
   }
 }
@@ -610,25 +629,26 @@ const pageFiltersKey = Object.keys(defaultFilters.value).length
 listResource = createResource({
   url: 'crm.api.doc.get_data',
   params: getParams(),
-  cache: [
+  cache: props.record ? undefined : [
     props.doctype,
-    route.query.view,
-    route.params.viewType,
+    selectedName.value,
+    selectedType.value,
     ...pageFiltersKey,
   ],
   auto: true,
   onSuccess(data) {
-    let cv = getView(route.query.view, route.params.viewType, props.doctype)
+    let cv = selectedView()
     let params = listResource.params || getParams()
     listResource.params = params
     defaultParams.value = {
       doctype: props.doctype,
       filters: params.filters,
       order_by: params.order_by,
+      ...(props.record && { record: props.record }),
       default_filters: defaultFilters.value,
       view: {
         custom_view_name: cv?.name || '',
-        view_type: cv?.type || route.params.viewType || 'list',
+        view_type: cv?.type || selectedType.value || 'list',
         group_by_field: params?.view?.group_by_field || 'owner',
       },
       column_field: data.column_field,
@@ -639,6 +659,14 @@ listResource = createResource({
       rows: data.rows,
       page_length: params.page_length,
       page_length_count: params.page_length_count,
+    }
+    if (carriedFilters && !selectedName.value) {
+      const inherited = carriedFilters
+      carriedFilters = null
+      if (!_.isEqual(inherited, cv?.filters ? JSON.parse(cv.filters) : {})) {
+        view.value.filters = inherited
+        createOrUpdateStandardView()
+      }
     }
   },
 })
@@ -691,6 +719,11 @@ const isLoading = computed(() => list.value?.loading)
 function getListParams() {
   if (!listResource.params) listResource.params = getParams()
   return listResource.params
+}
+
+function refresh() {
+  if (props.record) emit('refresh')
+  else reload()
 }
 
 function reload() {
@@ -767,7 +800,7 @@ if (allowedViews.includes('list')) {
     icon: markRaw(ListIcon),
     onClick() {
       viewUpdated.value = false
-      router.push({ name: route.name, params: { viewType: 'list' } })
+      navigateView('list')
     },
   })
 }
@@ -778,7 +811,7 @@ if (allowedViews.includes('kanban')) {
     icon: markRaw(KanbanIcon),
     onClick() {
       viewUpdated.value = false
-      router.push({ name: route.name, params: { viewType: 'kanban' } })
+      navigateView('kanban')
     },
   })
 }
@@ -789,9 +822,13 @@ if (allowedViews.includes('group_by')) {
     icon: markRaw(GroupByIcon),
     onClick() {
       viewUpdated.value = false
-      router.push({ name: route.name, params: { viewType: 'group_by' } })
+      navigateView('group_by')
     },
   })
+}
+
+if (allowedViews.includes('tree')) {
+  standardViews.push({ name: 'tree', label: __('Tree'), icon: 'lucide-list-tree', onClick: () => navigateView('tree') })
 }
 
 function getIcon(icon, type) {
@@ -836,11 +873,7 @@ const viewsDropdownOptions = computed(() => {
           : view.filters
       view.onClick = () => {
         viewUpdated.value = false
-        router.push({
-          name: route.name,
-          params: { viewType: view.type },
-          query: { view: view.name },
-        })
+        navigateView(view.type, view.name)
       }
     })
     let publicViews = list.value.data.views.filter((v) => v.public)
@@ -964,7 +997,13 @@ const quickFilterOptions = computed(() => {
 })
 
 const quickFilterList = computed(() => {
-  let filters = quickFilters.data || []
+  let filters = (quickFilters.data || []).map((field) => {
+    const filter = { ...field, ...props.options.quickFilters?.[field.fieldname] }
+    if (filter.fieldtype === 'Select' && Array.isArray(filter.options)) {
+      filter.options = filter.options.map((option) => ({ ...option, label: __(option.label) }))
+    }
+    return filter
+  })
   let params = getListParams()
 
   filters.forEach((filter) => {
@@ -1185,6 +1224,7 @@ function applyQuickFilter(filter, value) {
 }
 
 function updateFilter(filters) {
+  if (carriedFilters) carriedFilters = filters
   viewUpdated.value = true
   if (!defaultParams.value) {
     defaultParams.value = getParams()
@@ -1194,7 +1234,7 @@ function updateFilter(filters) {
   view.value.filters = filters
   listResource.reload()
 
-  if (!route.query.view) {
+  if (!selectedName.value) {
     createOrUpdateStandardView()
   }
 }
@@ -1209,7 +1249,7 @@ function updateSort(order_by) {
   view.value.order_by = order_by
   list.value.reload()
 
-  if (!route.query.view) {
+  if (!selectedName.value) {
     createOrUpdateStandardView()
   }
 }
@@ -1224,7 +1264,7 @@ function updateGroupBy(group_by_field) {
   view.value.group_by_field = group_by_field
   list.value.reload()
 
-  if (!route.query.view) {
+  if (!selectedName.value) {
     createOrUpdateStandardView()
   }
 }
@@ -1258,7 +1298,7 @@ function updateColumns(obj) {
   }
   viewUpdated.value = true
 
-  if (!route.query.view) {
+  if (!selectedName.value) {
     createOrUpdateStandardView()
   } else if (!view.value.public) {
     persistCustomView()
@@ -1306,7 +1346,7 @@ function persistKanbanColumnOrder(kanbanColumns) {
   list.value.params = defaultParams.value
   list.value.params.kanban_columns = kanbanColumns
   view.value.kanban_columns = kanbanColumns
-  if (!route.query.view) {
+  if (!selectedName.value) {
     createOrUpdateStandardView()
   }
 }
@@ -1386,7 +1426,7 @@ function updateKanbanSettings(data) {
 
   list.value.reload()
 
-  if (!route.query.view) {
+  if (!selectedName.value) {
     createOrUpdateStandardView()
   }
 }
@@ -1426,35 +1466,18 @@ function reloadViewAfterSave() {
   })
 }
 
+// Keep successive edits in order when typing, resizing, or adding several columns.
+let standardSave = Promise.resolve()
 function createOrUpdateStandardView() {
-  if (route.query.view) return
-  view.value.doctype = props.doctype
-  call(
-    'crm.fcrm.doctype.crm_view_settings.crm_view_settings.create_or_update_standard_view',
-    {
-      view: view.value,
-    },
-  ).then(() => {
-    reloadViewAfterSave()
-    view.value = {
-      label: view.value.label,
-      type: view.value.type || 'list',
-      icon: view.value.icon,
-      name: view.value.name,
-      filters: defaultParams.value.filters,
-      order_by: defaultParams.value.order_by,
-      group_by_field: defaultParams.value.view?.group_by_field,
-      column_field: defaultParams.value.column_field,
-      title_field: defaultParams.value.title_field,
-      kanban_columns: defaultParams.value.kanban_columns,
-      kanban_fields: defaultParams.value.kanban_fields,
-      columns: defaultParams.value.columns,
-      rows: defaultParams.value.rows,
-      route_name: route.name,
-      load_default_columns: view.value.load_default_columns,
-    }
-    viewUpdated.value = false
-  })
+  if (selectedName.value) return
+  const snapshot = _.cloneDeep({ ...view.value, doctype: props.doctype })
+  standardSave = standardSave.then(async () => {
+    await call('crm.fcrm.doctype.crm_view_settings.crm_view_settings.create_or_update_standard_view', {
+      view: snapshot,
+    })
+    await reloadViewAfterSave()
+    if (_.isEqual(view.value.filters, snapshot.filters)) viewUpdated.value = false
+  }).catch((e) => toast.error(e.messages?.[0] || e.message))
 }
 
 function updatePageLength(value, loadMore = false) {
@@ -1590,11 +1613,7 @@ function isStandardDefault(type) {
 const viewModalObj = ref({})
 
 function createView() {
-  view.value.name = ''
-  view.value.label = ''
-  view.value.icon = ''
-  viewModalObj.value = view.value
-  viewModalObj.value.mode = 'create'
+  viewModalObj.value = { ...view.value, name: '', label: '', icon: '', mode: 'create' }
   showViewModal.value = true
 }
 
@@ -1651,7 +1670,7 @@ function deleteView(v, close) {
   call('crm.fcrm.doctype.crm_view_settings.crm_view_settings.delete', {
     name: v.name,
   }).then(() => {
-    router.push({ name: route.name, params: { viewType: 'list' } })
+    navigateView('list')
     reloadView()
     list.value.reload()
   })
@@ -1765,7 +1784,7 @@ defineExpose({
 
 // Watchers
 watch(
-  () => getView(route.query.view, route.params.viewType, props.doctype),
+  () => selectedView(),
   (value, old_value) => {
     if (pendingSelfViewReloads > 0) {
       pendingSelfViewReloads--
@@ -1777,7 +1796,8 @@ watch(
   { deep: true },
 )
 
-watch([() => route, () => route.params.viewType], (value, old_value) => {
+watch([() => route, () => selectedType.value], (value, old_value) => {
+  if (props.record) return
   if (value[0] === old_value[0] && value[1] === value[0]) return
   reload()
 })

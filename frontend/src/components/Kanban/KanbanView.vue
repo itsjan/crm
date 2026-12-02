@@ -3,6 +3,7 @@
     <Draggable
       v-if="columns"
       :list="columns"
+      :disabled="options.fixedColumns"
       item-key="column"
       :delay="isTouchScreenDevice() ? 200 : 0"
       class="flex sm:mx-2.5 mx-2 pb-3.5"
@@ -15,7 +16,8 @@
         >
           <div class="flex gap-2 items-center group justify-between">
             <div class="flex items-center text-base">
-              <Popover bare>
+              <IndicatorIcon v-if="options.fixedColumns" class="mx-1" :class="parseColor(column.column.color)" />
+              <Popover v-else bare>
                 <template #trigger>
                   <Button
                     variant="ghost"
@@ -49,10 +51,11 @@
                   </div>
                 </template>
               </Popover>
-              <div class="text-ink-gray-9">{{ column.column.name }}</div>
+              <div class="text-ink-gray-9">{{ options.fixedColumns ? __(column.column.name) : column.column.name }}</div>
+              <span v-if="options.fixedColumns" class="ml-2 text-sm text-ink-gray-5">{{ column.column.all_count }}</span>
             </div>
             <div class="flex">
-              <Dropdown :options="actions(column)">
+              <Dropdown v-if="!options.fixedColumns" :options="actions(column)">
                 <template #default>
                   <Button
                     class="opacity-0 group-hover:opacity-100 pointer-events-none group-hover:pointer-events-auto transition-opacity"
@@ -62,6 +65,7 @@
                 </template>
               </Dropdown>
               <Button
+                v-if="options.onNewClick"
                 icon="lucide-plus"
                 variant="ghost"
                 @click="options.onNewClick(column)"
@@ -71,6 +75,7 @@
           <div class="overflow-y-auto flex flex-col gap-2 h-full">
             <Draggable
               :list="column.data"
+              :move="options.allowMove ? allowMove : undefined"
               group="fields"
               item-key="name"
               class="flex flex-col gap-3.5 flex-1"
@@ -82,6 +87,10 @@
                 <div
                   class="relative pt-3 px-3.5 pb-2.5 rounded-6 border bg-surface-base text-base flex flex-col text-ink-gray-9"
                   :data-name="fields.name"
+                  :tabindex="options.onClick && !options.getRoute ? 0 : undefined"
+                  :role="options.onClick && !options.getRoute ? 'button' : undefined"
+                  @keydown.enter.self="options.onClick?.(fields)"
+                  @keydown.space.self.prevent="options.onClick?.(fields)"
                   @click="options.onClick && options.onClick(fields)"
                 >
                   <!-- covers the whole card so the actions row can hold its own buttons outside the link -->
@@ -160,7 +169,7 @@
         </div>
       </template>
     </Draggable>
-    <div class="shrink-0 min-w-64">
+    <div v-if="!options.fixedColumns" class="shrink-0 min-w-64">
       <Combobox
         :model-value="null"
         :options="deletedColumns"
@@ -194,7 +203,7 @@ import Draggable from 'vuedraggable'
 import { Combobox, Dropdown, Popover } from 'frappe-ui'
 import { computed } from 'vue'
 
-defineProps({
+const props = defineProps({
   options: {
     type: Object,
     default: () => ({
@@ -235,6 +244,11 @@ const deletedColumns = computed(() => {
       return { label: col.name, value: col.name }
     })
 })
+
+function allowMove(event) {
+  const target = event.to.dataset.column
+  return target && props.options.allowMove(event.draggedContext.element.name, target)
+}
 
 function actions(column) {
   return [

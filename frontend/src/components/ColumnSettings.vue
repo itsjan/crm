@@ -1,7 +1,7 @@
 <template>
   <Popover side="bottom" align="end" bare>
     <template #trigger>
-      <Button :label="__('Columns')">
+      <Button :label="__('Columns')" :disabled="!list?.data?.columns">
         <template v-if="hideLabel" #icon>
           <ColumnsIcon class="h-4" />
         </template>
@@ -198,7 +198,7 @@ const { getFields } = getMeta(props.doctype)
 
 const fields = computed(() => {
   const _fields = getFields({ withStandardFields: true }) || []
-  if (!_fields.length) return []
+  if (!_fields.length || !columns.value) return []
 
   let existingFields = []
   if (columns.value.length) {
