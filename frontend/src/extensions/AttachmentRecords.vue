@@ -10,29 +10,55 @@
     <p v-else-if="linked.list.error" role="alert" class="text-ink-red-3">
       {{ linked.list.error.messages?.[0] || linked.list.error.message }}
     </p>
-    <ul v-else-if="linked.list.data?.length" class="divide-y divide-outline-gray-1">
-      <li v-for="row in linked.list.data" :key="row.file ? 'file/' + row.file.name : 'record/' + row.records[0].name"
-        class="flex flex-col gap-2 py-3">
-        <a v-if="row.file && fileLink(row.file.file_url)" :href="fileLink(row.file.file_url)"
-          target="_blank" rel="noopener noreferrer" class="w-fit max-w-full break-all text-base font-medium underline">
-          {{ row.file.file_name }}
-        </a>
-        <span v-else-if="row.file">{{ row.file.file_name }}</span>
-        <div v-for="record in row.records" :key="record.name" class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+    <template v-else-if="rows.length">
+      <List
+        v-model:active="selectedKey"
+        :columns="['minmax(0, 2fr)', 'minmax(0, 1fr)', 'minmax(0, 1fr)']"
+        :row-height="44"
+        divider="full"
+        class="list-row-px-2 max-h-[50dvh] overflow-y-auto"
+        :aria-label="__(linked.label)"
+      >
+        <ListHeader class="sticky top-0 z-10 bg-surface-base">
+          <ListHeaderCell>{{ __('Name') }}</ListHeaderCell>
+          <ListHeaderCell>{{ __('Type') }}</ListHeaderCell>
+          <ListHeaderCell>{{ __('Review Status') }}</ListHeaderCell>
+        </ListHeader>
+        <ListRow v-for="row in rows" :key="row.key" :value="row.key"
+          class="focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2">
+          <ListCell class="gap-2">
+            <span class="size-4 shrink-0 text-ink-gray-6" aria-hidden="true"
+              :class="selectedKey === row.key ? 'lucide-circle-dot' : 'lucide-circle'" />
+            <span class="truncate text-base-medium" :title="row.title">{{ row.title }}</span>
+          </ListCell>
+          <ListCell><span class="truncate" :title="row.type">{{ row.type }}</span></ListCell>
+          <ListCell><span class="truncate" :title="row.review">{{ row.review }}</span></ListCell>
+        </ListRow>
+      </List>
+      <section v-if="selected" class="mt-4 border-t border-outline-gray-1 pt-3"
+        :aria-label="__('Selected item')">
+        <div class="mb-2 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+          <h3 class="break-all text-base font-medium">{{ selected.title }}</h3>
+          <a v-if="selected.url" :href="selected.url" target="_blank" rel="noopener noreferrer"
+            class="text-base underline">{{ __('Open file') }}</a>
+        </div>
+        <div v-for="record in selected.records" :key="record.name"
+          class="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-1">
           <RouterLink class="break-words text-base underline" :to="getRecordRoute(linked.doctype, record.name)">
-            {{ record.title === row.file?.file_name ? __('Open evidence details') : record.title }}
+            {{ record.title === selected.title ? __('Open evidence details') : record.title }}
           </RouterLink>
-          <span class="text-sm text-ink-gray-6">
-            {{ recordDetails(record) }}
-          </span>
+          <span class="text-sm text-ink-gray-6">{{ recordDetails(record) }}</span>
         </div>
-        <div v-if="!row.records.length" class="flex flex-wrap items-center gap-3">
+        <div v-if="!selected.records.length" class="flex flex-wrap items-center gap-3">
           <span class="text-sm text-ink-gray-5">{{ __('No evidence details') }}</span>
-          <Button v-if="writable" :label="__('Add evidence details')" :loading="opening === row.file.name"
-            :disabled="Boolean(opening)" @click="addDetails(row.file.name)" />
+          <Button v-if="writable" :label="__('Add evidence details')" :loading="opening === selected.file.name"
+            :disabled="Boolean(opening)" @click="addDetails(selected.file.name)" />
         </div>
-      </li>
-    </ul>
+      </section>
+      <p v-else class="mt-3 text-sm text-ink-gray-6">
+        {{ __('Select a row to open its file or evidence details.') }}
+      </p>
+    </template>
     <p v-else class="text-ink-gray-5">{{ __('No evidence or attachments yet.') }}</p>
     <FilesUploader v-if="upload" v-model="upload" :doctype="linked.parent_doctype" :docname="docname"
       @after="linked.list.reload()" />
@@ -40,7 +66,10 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+import { useSessionStorage } from '@vueuse/core'
+import { List, ListCell, ListHeader, ListHeaderCell, ListRow } from 'frappe-ui/list'
+import { sessionStore } from '@/stores/session'
 import { useRouter } from 'vue-router'
 import { Button, call } from 'frappe-ui'
 import FilesUploader from '@/components/FilesUploader/FilesUploader.vue'
@@ -55,6 +84,29 @@ const router = useRouter()
 const upload = ref(false)
 const opening = ref('')
 const error = ref('')
+
+const selectedKey = useSessionStorage(
+  JSON.stringify(['crm-attachment-row', sessionStore().user, props.linked.parent_doctype, props.docname]),
+  '',
+  { writeDefaults: false, flush: 'sync' },
+)
+
+const rows = computed(() =>
+  (props.linked.list.data || []).map(({ file, records }) => {
+    const types = records.map(record => record.evidence_type || __(record.kind))
+    const statuses = records.map(record => __(record.review_status))
+    return {
+      key: file ? 'file/' + file.name : 'record/' + records[0].name,
+      title: file ? file.file_name : records[0].title,
+      type: [...new Set(types)].join(', ') || __('File'),
+      review: [...new Set(statuses)].join(', ') || '—',
+      url: fileLink(file?.file_url),
+      file,
+      records,
+    }
+  }),
+)
+const selected = computed(() => rows.value.find(row => row.key === selectedKey.value))
 
 function fileLink(value) {
   if (!value) return null
