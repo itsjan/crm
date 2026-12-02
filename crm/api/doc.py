@@ -343,6 +343,8 @@ def get_data(
 		default_filters = frappe.parse_json(default_filters)
 		filters.update(default_filters)
 
+	# Pair each tree result with its applied filters before comments are resolved to record names.
+	tree_context = {"tree_filters": dict(filters)} if record and view_type == "tree" else {}
 	apply_comments_filter(doctype, filters)
 	query_filters = filters
 	if record:
@@ -598,6 +600,7 @@ def get_data(
 		"form_script": get_form_script(doctype),
 		"list_script": get_form_script(doctype, "List"),
 		"view_type": view_type,
+		**tree_context,
 	}
 
 
