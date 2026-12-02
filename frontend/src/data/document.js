@@ -203,6 +203,11 @@ export function useDocument(doctype, docname, resourceOverrides = {}) {
 
     let helpers = {}
 
+    // A record form can supply its domain editor for a registered child collection.
+    helpers.setRecordCollection = (factory) => {
+      documentsCache[doctype][docname || ''].collectionFactory = factory
+    }
+
     helpers.crm = {
       makePhoneCall: makeCall,
       openSettings: (page) => {

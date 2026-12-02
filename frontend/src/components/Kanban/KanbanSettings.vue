@@ -12,7 +12,7 @@
           {{ __('Column Field') }}
         </div>
         <Combobox
-          v-if="columnFields"
+          v-if="columnFields && !fixedColumn"
           :model-value="null"
           :options="columnFields"
           @update:selected-option="(f) => (columnField = f)"
@@ -25,6 +25,7 @@
             />
           </template>
         </Combobox>
+        <div v-if="fixedColumn" class="text-base">{{ columnField?.label }}</div>
         <div class="text-base text-ink-gray-8 mb-2 mt-4">
           {{ __('Title Field') }}
         </div>
@@ -73,7 +74,7 @@
         </Draggable>
         <Combobox
           :model-value="null"
-          :options="fields"
+          :options="availableFields"
           @update:selected-option="(e) => addField(e)"
         >
           <template #trigger="{ open, setOpen }">
@@ -114,6 +115,7 @@ import Draggable from 'vuedraggable'
 import { ref, computed, nextTick } from 'vue'
 
 const props = defineProps({
+  fixedColumn: String,
   doctype: {
     type: String,
     required: true,
@@ -163,17 +165,7 @@ const fields = computed(() => {
   const _fields = getFields({ withStandardFields: true }) || []
   if (!_fields.length) return []
 
-  let existingFields = []
-
-  allFields.value?.forEach((fieldname) => {
-    let field = _fields.find((f) => f.fieldname === fieldname)
-    if (field) existingFields.push(field)
-  })
-
   return _fields
-    .filter(
-      (field) => !existingFields?.find((f) => f.fieldname === field.fieldname),
-    )
     .map((field) => {
       return {
         label: field.label,
@@ -204,6 +196,10 @@ const allFields = computed({
     list.value.data.kanban_fields = val
   },
 })
+
+const availableFields = computed(() => fields.value.filter(
+  (field) => !allFields.value.some((selected) => selected.fieldname === field.fieldname),
+))
 
 function reorder() {
   allFields.value = allFields.value.map((row) => row.fieldname)

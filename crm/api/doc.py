@@ -288,6 +288,17 @@ def apply_comments_filter(doctype, filters):
 	filters["name"] = ["in", list(names)]
 
 
+def record_collection_filters(record, doctype):
+	"""Resolve the collection on the server, including its non-removable parent scope."""
+	for page in frappe.get_hooks("crm_pages"):
+		collection = page.get("record_views") or {}
+		if page.get("doctype") == record.get("doctype") and collection.get("doctype") == doctype:
+			parent = frappe.get_doc(page["doctype"], record["name"])
+			parent.check_permission("read")
+			return frappe.get_attr(collection["scope_method"])(parent)
+	frappe.throw(_("Unknown record collection"), frappe.PermissionError)
+
+
 @frappe.whitelist()
 def get_data(
 	doctype: str,
@@ -303,6 +314,7 @@ def get_data(
 	kanban_fields: str | list | None = None,
 	view: str | dict | None = None,
 	default_filters: dict | None = None,
+	record: dict | None = None,
 ):
 	custom_view = False
 	filters = frappe._dict(filters)
@@ -332,6 +344,10 @@ def get_data(
 		filters.update(default_filters)
 
 	apply_comments_filter(doctype, filters)
+	query_filters = filters
+	if record:
+		scope = record_collection_filters(record, doctype)
+		query_filters = convert_filter_to_tuple(doctype, filters) + convert_filter_to_tuple(doctype, scope)
 
 	is_default = True
 	data = []
@@ -406,7 +422,7 @@ def get_data(
 			frappe.get_list(
 				doctype,
 				fields=rows,
-				filters=filters,
+				filters=query_filters,
 				order_by=order_by,
 				page_length=page_length,
 			)
@@ -447,12 +463,16 @@ def get_data(
 				rows.append(field)
 
 		for kc in kanban_columns:
-			column_filters = {column_field: kc.get("name")}
+			column_filters = convert_filter_to_tuple(doctype, query_filters) + [
+				[doctype, column_field, "=", kc.get("name")]
+			]
 			order = kc.get("order")
-			if (column_field in filters and filters.get(column_field) != kc.get("name")) or kc.get("delete"):
+			if kc.get("delete") or (
+				isinstance(filters.get(column_field), str) and filters[column_field] != kc.get("name")
+			):
 				column_data = []
+				kc["count"] = kc["all_count"] = 0
 			else:
-				column_filters.update(filters.copy())
 				column_page_length = kc.get("page_length", 20)
 
 				if order:
@@ -463,17 +483,14 @@ def get_data(
 					column_data = frappe.get_list(
 						doctype,
 						fields=rows,
-						filters=convert_filter_to_tuple(doctype, column_filters),
+						filters=column_filters,
 						order_by=order_by,
 						page_length=column_page_length,
 					)
 
-				new_filters = filters.copy()
-				new_filters.update({column_field: kc.get("name")})
-
 				all_count = frappe.get_list(
 					doctype,
-					filters=convert_filter_to_tuple(doctype, new_filters),
+					filters=column_filters,
 					fields=[COUNT_NAME],
 				)[0].total_count
 
@@ -576,7 +593,7 @@ def get_data(
 		"page_length_count": page_length_count,
 		"is_default": is_default,
 		"views": get_views(doctype),
-		"total_count": frappe.get_list(doctype, filters=filters, fields=[COUNT_NAME])[0].total_count,
+		"total_count": frappe.get_list(doctype, filters=query_filters, fields=[COUNT_NAME])[0].total_count,
 		"row_count": len(data),
 		"form_script": get_form_script(doctype),
 		"list_script": get_form_script(doctype, "List"),

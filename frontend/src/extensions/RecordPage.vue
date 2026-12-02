@@ -8,8 +8,21 @@
     <LayoutHeader>
       <header class="flex h-10.5 min-w-0 items-center justify-between gap-2 py-[7px] pl-2 sm:pl-5">
         <div class="min-w-0 overflow-x-auto">
-          <Breadcrumbs :items="breadcrumbs" />
+          <ViewBreadcrumbs v-if="page.record_views?.doctype" :routeName="page.label" :modelValue="collection?.controls">
+            <Breadcrumbs :items="breadcrumbs" />
+          </ViewBreadcrumbs>
+          <RecordViewBreadcrumbs v-else-if="page.record_views" :page="page" :items="breadcrumbs" />
+          <Breadcrumbs v-else :items="breadcrumbs" />
         </div>
+        <Button
+          v-if="page.collapsible_details"
+          class="ml-auto shrink-0"
+          :label="detailsCollapsed ? __('Show details') : __('Hide details')"
+          :iconLeft="detailsToggleIcon"
+          :aria-expanded="!detailsCollapsed"
+          aria-controls="record-details-panel"
+          @click="detailsCollapsed = !detailsCollapsed"
+        />
         <Button
           v-if="page.activity_tabs"
           class="ml-auto shrink-0"
@@ -37,6 +50,8 @@
     <div class="flex min-h-0 flex-1 flex-col overflow-y-auto md:flex-row md:overflow-hidden">
       <component
         :is="narrow ? 'div' : Resizer"
+        id="record-details-panel"
+        v-show="!detailsCollapsed"
         :side="page.activity_tabs ? 'right' : 'left'"
         class="flex shrink-0 flex-col border-b md:h-full md:overflow-hidden md:border-b-0"
         :class="page.activity_tabs ? 'md:order-last md:border-l' : 'md:border-r'"
@@ -63,7 +78,14 @@
           {{ __('Loading...') }}
         </div>
       </component>
-      <div v-if="tabs.length || page.form_fields?.length" class="flex min-w-0 flex-1 flex-col overflow-auto">
+      <div v-if="tabs.length || page.form_fields?.length || page.record_views?.doctype" class="flex min-w-0 flex-1 flex-col overflow-auto">
+        <RecordCollection
+          v-if="page.record_views?.doctype"
+          ref="collection"
+          :page="page"
+          :docname="docname"
+          :factory="document.collectionFactory"
+        />
         <section
           v-if="page.form_fields?.length && !page.activity_tabs"
           class="min-w-0 shrink-0 px-4 py-5 sm:px-8"
@@ -152,7 +174,7 @@
 </template>
 
 <script setup>
-import { useMediaQuery } from '@vueuse/core'
+import { useMediaQuery, useStorage } from '@vueuse/core'
 import ErrorPage from '@/components/ErrorPage.vue'
 import LoadingIndicator from '@/components/Icons/LoadingIndicator.vue'
 import LayoutHeader from '@/components/LayoutHeader.vue'
@@ -168,8 +190,11 @@ import { htmlToText, sanitizeHTML } from '@/utils'
 import { call, createResource, Dialog, Breadcrumbs, Tabs, usePageMeta } from 'frappe-ui'
 import { computed, ref, shallowRef, unref, watch } from 'vue'
 import { saveRecord } from './saveRecord'
+import RecordCollection from './RecordCollection.vue'
+import ViewBreadcrumbs from '@/components/ViewBreadcrumbs.vue'
 import LinkedTab from './LinkedTab.vue'
 import ResponsiveRecordTabs from './ResponsiveRecordTabs.vue'
+import RecordViewBreadcrumbs from './RecordViewBreadcrumbs.vue'
 import Activities from '@/components/Activities/Activities.vue'
 import { activityTabs } from '@/components/Activities/activityTabs'
 import { useRecordTab } from '@/extensions/useRecordTab'
@@ -181,8 +206,17 @@ const props = defineProps({
   docname: { type: String, required: true },
 })
 
+const collection = ref(null)
 const responsiveTabs = computed(() => props.page.activity_tabs && window.responsive_record_tabs)
 const narrow = useMediaQuery('(max-width: 767px)')
+const detailsCollapsed = props.page.collapsible_details
+  ? useStorage(`crm:record-details:${props.page.doctype}:collapsed`, true)
+  : ref(false)
+const detailsToggleIcon = computed(() => {
+  if (narrow.value) return detailsCollapsed.value ? 'lucide-chevron-down' : 'lucide-chevron-up'
+  const pointsRight = props.page.activity_tabs ? !detailsCollapsed.value : detailsCollapsed.value
+  return pointsRight ? 'lucide-chevron-right' : 'lucide-chevron-left'
+})
 const { brand } = getSettings()
 const { document, permissions } = useDocument(props.page.doctype, props.docname)
 const { doctypeMeta } = getMeta(props.page.doctype)

@@ -36,7 +36,7 @@ class CRMViewSettings(Document):
 		route_name: DF.Data | None
 		rows: DF.Code | None
 		title_field: DF.Data | None
-		type: DF.Literal["list", "group_by", "kanban"]
+		type: DF.Literal["list", "group_by", "kanban", "tree"]
 		user: DF.Link | None
 	# end: auto-generated types
 
@@ -321,6 +321,9 @@ def clear_old_versions(days=14):
 
 
 def get_route_name(doctype):
+	for page in frappe.get_hooks("crm_pages"):
+		if (page.get("record_views") or {}).get("doctype") == doctype:
+			return page["doctype"]
 	# Example: "CRM Lead" -> "Leads"
 	if doctype.startswith("CRM "):
 		doctype = doctype[4:]

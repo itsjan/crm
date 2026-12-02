@@ -3,7 +3,7 @@ import { call } from 'frappe-ui'
 import { usersStore } from '@/stores/users'
 import { sessionStore } from '@/stores/session'
 import { viewsStore } from '@/stores/views'
-import { registerRecordPages } from '@/extensions/pages'
+import { getRegisteredPage, registerRecordPages } from '@/extensions/pages'
 
 let setupChecked = false
 export const SETUP_DONE_KEY = 'crm_setup_completed'
@@ -167,6 +167,8 @@ registerRecordPages(router)
 router.beforeEach(async (to, from, next) => {
   // Deal tabs share the page and its composer. A different Deal still remounts.
   if (to.name === 'Deal') to.meta.viewKey = to.fullPath.split('#')[0]
+  // fund: switching views on the same record preserves in-progress form edits.
+  if (getRegisteredPage(to.name)?.record_views) to.meta.viewKey = to.path
 
   router.previousRoute = from
 
