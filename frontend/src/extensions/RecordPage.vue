@@ -26,7 +26,7 @@
           @click="showDelete = true"
         />
         <Button
-          v-if="activeLinkedTab?.linked"
+          v-if="activeLinkedTab?.linked && (!activeLinkedTab.linked.attachments || permissions.data?.permissions?.write)"
           class="shrink-0"
           :label="__(activeLinkedTab.linked.add_label || 'Add')"
           iconLeft="lucide-plus"
@@ -109,7 +109,14 @@
             </Badge>
           </template>
           <template #tab-panel="{ tab }">
-            <LinkedTab v-if="tab.linked" :key="tab.value" :tab="tab" :header="false" />
+            <AttachmentRecords
+              v-if="tab.linked?.attachments"
+              :key="docname"
+              :linked="tab.linked"
+              :docname="docname"
+              :writable="Boolean(permissions.data?.permissions?.write)"
+            />
+            <LinkedTab v-else-if="tab.linked" :key="tab.value" :tab="tab" :header="false" />
             <section v-else-if="tab.value === 'data'" class="record-data min-w-0 px-4 py-5 sm:px-6">
               <FieldLayout
                 v-if="formTabs.length"
@@ -169,6 +176,7 @@ import { call, createResource, Dialog, Breadcrumbs, Tabs, usePageMeta } from 'fr
 import { computed, ref, shallowRef, unref, watch } from 'vue'
 import { saveRecord } from './saveRecord'
 import LinkedTab from './LinkedTab.vue'
+import AttachmentRecords from './AttachmentRecords.vue'
 import ResponsiveRecordTabs from './ResponsiveRecordTabs.vue'
 import Activities from '@/components/Activities/Activities.vue'
 import { activityTabs } from '@/components/Activities/activityTabs'
@@ -281,7 +289,8 @@ watch(
     if (!name) return
     sections.fetch()
     const linked = linkedTabs(props.page.doctype, name)
-    tabs.value = props.page.activity_tabs ? [...activityTabs(), ...linked] : linked
+    const activity = props.page.activity_tabs ? activityTabs() : []
+    tabs.value = [...activity.filter(tab => !linked.some(item => item.value === tab.value)), ...linked]
   },
   { immediate: true },
 )
