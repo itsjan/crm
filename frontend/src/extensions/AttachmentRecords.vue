@@ -1,5 +1,5 @@
 <template>
-  <section class="mx-3 my-4 min-w-0 sm:mx-8">
+  <section ref="section" class="mx-3 my-4 min-w-0 sm:mx-8">
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
       <h2 class="text-xl-semibold">{{ __(linked.label) }}</h2>
       <Button v-if="writable" variant="solid" icon-left="lucide-upload"
@@ -12,7 +12,7 @@
     </p>
     <template v-else-if="rows.length">
       <List
-        :columns="['minmax(0, 2fr)', 'minmax(0, 1fr)', 'minmax(0, 1fr)']"
+        :columns="columns"
         :row-height="44"
         divider="full"
         class="list-row-px-2 max-h-[50dvh] overflow-y-auto"
@@ -22,6 +22,7 @@
           <ListHeaderCell>{{ __('Name') }}</ListHeaderCell>
           <ListHeaderCell>{{ __('Type') }}</ListHeaderCell>
           <ListHeaderCell>{{ __('Review Status') }}</ListHeaderCell>
+          <ListHeaderCell v-if="inlineMetadata"><span class="sr-only">{{ __('Actions') }}</span></ListHeaderCell>
         </ListHeader>
         <ListRow
           v-for="row in rows"
@@ -49,9 +50,14 @@
           </ListCell>
           <ListCell><span class="truncate" :title="row.type">{{ row.type }}</span></ListCell>
           <ListCell><span class="truncate" :title="row.review">{{ row.review }}</span></ListCell>
+          <ListCell v-if="inlineMetadata" data-metadata-action class="justify-center">
+            <Button v-if="row.records.length || writable"
+              class="relative rounded-4 border-0 !text-ink-gray-7" variant="outline" :icon="EditIcon"
+              :aria-label="metadataLabel(row)" :tooltip="metadataLabel(row)" @click="openMetadata(row)" />
+          </ListCell>
         </ListRow>
       </List>
-      <section v-if="selected" class="mt-4 border-t border-outline-gray-1 pt-3"
+      <section v-if="!inlineMetadata && selected" class="mt-4 border-t border-outline-gray-1 pt-3"
         :aria-label="__('Selected item')">
         <div class="mb-2 flex flex-wrap items-baseline gap-x-4 gap-y-1">
           <h3 class="break-all text-base font-medium">{{ selected.title }}</h3>
@@ -71,24 +77,28 @@
             :disabled="Boolean(opening)" @click="addDetails(selected.file.name)" />
         </div>
       </section>
-      <p v-else class="mt-3 text-sm text-ink-gray-6">
+      <p v-else-if="!inlineMetadata" class="mt-3 text-sm text-ink-gray-6">
         {{ __('Select a row to see its evidence details.') }}
       </p>
     </template>
     <p v-else class="text-ink-gray-5">{{ __('No evidence or attachments yet.') }}</p>
+    <AttachmentMetadataDialog v-if="editing" :row="editing" :parent="docname" :methods="linked.attachments"
+      @close="closeMetadata" @saved="refreshMetadata" />
     <FilesUploader v-if="upload" v-model="upload" :doctype="linked.parent_doctype" :docname="docname"
       @after="linked.list.reload()" />
   </section>
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref, shallowRef } from 'vue'
 import { useSessionStorage } from '@vueuse/core'
 import { List, ListCell, ListHeader, ListHeaderCell, ListRow } from 'frappe-ui/list'
 import { sessionStore } from '@/stores/session'
 import { useRouter } from 'vue-router'
 import { Button, call } from 'frappe-ui'
 import FilesUploader from '@/components/FilesUploader/FilesUploader.vue'
+import EditIcon from '@/components/Icons/EditIcon.vue'
+import AttachmentMetadataDialog from './AttachmentMetadataDialog.vue'
 import { getRecordRoute } from './pages'
 
 const props = defineProps({
@@ -100,6 +110,41 @@ const router = useRouter()
 const upload = ref(false)
 const opening = ref('')
 const error = ref('')
+
+const inlineMetadata = computed(() => Boolean(props.linked.attachments.metadata_method && props.linked.attachments.save_metadata_method))
+const columns = computed(() => [
+  'minmax(0, 2fr)', 'minmax(0, 1fr)', 'minmax(0, 1fr)', ...(inlineMetadata.value ? ['2.5rem'] : []),
+])
+const editing = shallowRef(null)
+const section = ref(null)
+
+function metadataLabel(row) {
+  if (!row.records.length) return __('Add metadata')
+  return props.writable ? __('Edit metadata') : __('View metadata')
+}
+
+function openMetadata(row) {
+  selectedKey.value = row.key
+  editing.value = row
+}
+
+async function closeMetadata() {
+  editing.value = null
+  await nextTick()
+  requestAnimationFrame(() => {
+    section.value?.querySelector('[aria-current="true"] [data-metadata-action] button')?.focus()
+  })
+}
+
+async function refreshMetadata() {
+  try {
+    await props.linked.list.reload()
+  } catch (err) {
+    error.value = err.messages?.[0] || err.message
+  } finally {
+    closeMetadata()
+  }
+}
 
 const selectedKey = useSessionStorage(
   JSON.stringify(['crm-attachment-row', sessionStore().user, props.linked.parent_doctype, props.docname]),
