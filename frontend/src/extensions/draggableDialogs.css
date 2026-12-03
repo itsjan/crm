@@ -1,5 +1,12 @@
 @media (min-width: 640px) {
-  .dialog-content[role="dialog"] :is(header, h1, h2, h3):not(.sr-only, .sr-only *) {
+  /* Bare CRM forms and the built-in Dialog header both place a title and
+     actions in a flex row. Mark its blank space as part of the handle. */
+  .dialog-content[role="dialog"] :is(header, h1, h2, h3):not(.sr-only, .sr-only *),
+  .dialog-content[role="dialog"] .flex.justify-between:has(
+    > :is(header, h1, h2, h3):not(.sr-only, .sr-only *),
+    > div > :is(header, h1, h2, h3):not(.sr-only, .sr-only *)
+  ) {
+    --crm-dialog-handle: 1;
     cursor: move;
     touch-action: none;
   }

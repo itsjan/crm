@@ -21,12 +21,9 @@ export function useDraggableDialogs() {
     const target = event.target
     const el = target.closest?.(dialog)
     if (!el || target.closest(controls)) return
-    const heading = el.querySelector(title)
-    if (heading) {
-      if (!target.closest(title)) return
-    } else {
+    if (!getComputedStyle(target).getPropertyValue('--crm-dialog-handle').trim()) {
       // Titleless dialogs have a small grip at their top edge.
-      if (target !== el || event.clientY - el.getBoundingClientRect().top > 14) return
+      if (target !== el || el.querySelector(title) || event.clientY - el.getBoundingClientRect().top > 14) return
     }
     panel.value = el
   }, { capture: true })
