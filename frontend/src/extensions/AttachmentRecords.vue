@@ -12,7 +12,6 @@
     </p>
     <template v-else-if="rows.length">
       <List
-        v-model:active="selectedKey"
         :columns="['minmax(0, 2fr)', 'minmax(0, 1fr)', 'minmax(0, 1fr)']"
         :row-height="44"
         divider="full"
@@ -24,12 +23,29 @@
           <ListHeaderCell>{{ __('Type') }}</ListHeaderCell>
           <ListHeaderCell>{{ __('Review Status') }}</ListHeaderCell>
         </ListHeader>
-        <ListRow v-for="row in rows" :key="row.key" :value="row.key"
-          class="focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2">
+        <ListRow
+          v-for="row in rows"
+          :key="row.key"
+          :value="row.key"
+          :aria-current="selectedKey === row.key || undefined"
+          class="relative rounded-4 hover:bg-surface-gray-1"
+          :class="{ 'bg-surface-gray-3': selectedKey === row.key }"
+        >
           <ListCell class="gap-2">
-            <span class="size-4 shrink-0 text-ink-gray-6" aria-hidden="true"
-              :class="selectedKey === row.key ? 'lucide-circle-dot' : 'lucide-circle'" />
-            <span class="truncate text-base-medium" :title="row.title">{{ row.title }}</span>
+            <button
+              type="button"
+              class="shrink-0 text-ink-gray-6 after:absolute after:inset-0 after:rounded-4 focus-visible:after:outline focus-visible:after:outline-2"
+              :aria-label="__('Select {0}', [row.title])"
+              :aria-pressed="selectedKey === row.key"
+              @click="selectedKey = row.key"
+            >
+              <span class="block size-4" aria-hidden="true"
+                :class="selectedKey === row.key ? 'lucide-circle-dot' : 'lucide-circle'" />
+            </button>
+            <a v-if="row.url" :href="row.url" target="_blank" rel="noopener noreferrer"
+              class="relative truncate text-base-medium underline" :title="row.title"
+              @click="selectedKey = row.key">{{ row.title }}</a>
+            <span v-else class="truncate text-base-medium" :title="row.title">{{ row.title }}</span>
           </ListCell>
           <ListCell><span class="truncate" :title="row.type">{{ row.type }}</span></ListCell>
           <ListCell><span class="truncate" :title="row.review">{{ row.review }}</span></ListCell>
@@ -56,7 +72,7 @@
         </div>
       </section>
       <p v-else class="mt-3 text-sm text-ink-gray-6">
-        {{ __('Select a row to open its file or evidence details.') }}
+        {{ __('Select a row to see its evidence details.') }}
       </p>
     </template>
     <p v-else class="text-ink-gray-5">{{ __('No evidence or attachments yet.') }}</p>
