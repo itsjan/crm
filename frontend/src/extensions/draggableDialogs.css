@@ -1,0 +1,41 @@
+@media (min-width: 640px) {
+  /* Bare CRM forms and the built-in Dialog header both place a title and
+     actions in a flex row. Mark its blank space as part of the handle. */
+  .dialog-content[role="dialog"] :is(header, h1, h2, h3):not(.sr-only, .sr-only *),
+  .dialog-content[role="dialog"] .flex.justify-between:has(
+    > :is(header, h1, h2, h3):not(.sr-only, .sr-only *),
+    > div > :is(header, h1, h2, h3):not(.sr-only, .sr-only *)
+  ) {
+    --crm-dialog-handle: 1;
+    cursor: move;
+    touch-action: none;
+  }
+
+  .dialog-content[role="dialog"]:not(:has(:is(header, h1, h2, h3):not(.sr-only, .sr-only *)))::before {
+    content: "";
+    display: block;
+    height: 14px;
+    background: linear-gradient(var(--outline-gray-3), var(--outline-gray-3)) center / 28px 3px no-repeat;
+    cursor: move;
+    touch-action: none;
+  }
+
+  .dialog-content[data-crm-dialog-moved] {
+    position: fixed;
+    left: var(--crm-dialog-x);
+    top: var(--crm-dialog-y);
+    width: var(--crm-dialog-width);
+    max-height: 100dvh;
+    margin: 0;
+    overflow-y: auto;
+  }
+}
+
+/* Reka disables pointer events on the underlying panel. Its overlay and
+   scroll container can still paint over a later-opened, earlier-mounted
+   dialog (e.g. the command palette). Keep the active layer at its usual
+   z-index so its own portalled menus and pickers still appear above it. */
+.dialog-scroll-container:has(> div > .dialog-content[style*="pointer-events: none"]),
+.dialog-overlay:has(+ .dialog-scroll-container > div > .dialog-content[style*="pointer-events: none"]) {
+  z-index: 49;
+}

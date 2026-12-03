@@ -11,12 +11,15 @@
 </template>
 
 <script setup>
+import { useDraggableDialogs } from '@/extensions/useDraggableDialogs'
 import NotPermitted from '@/pages/NotPermitted.vue'
 import DoctypeModals from '@/components/Modals/DoctypeModals.vue'
 import { Dialogs } from '@/utils/dialogs'
 import { sessionStore } from '@/stores/session'
 import { FrappeUIProvider, setConfig, useColorScheme } from 'frappe-ui'
 import { computed, defineAsyncComponent, provide } from 'vue'
+
+useDraggableDialogs()
 
 const session = sessionStore()
 provide('session', session)

@@ -325,6 +325,9 @@ watch(
     const linked = linkedTabs(props.page.doctype, name)
     const activity = props.page.activity_tabs ? activityTabs() : []
     tabs.value = [...activity.filter(tab => !linked.some(item => item.value === tab.value)), ...linked]
+    if (router.currentRoute.value.hash === '#attachments' && linked.some(tab => tab.value === 'attachments')) {
+      activeTab.value = 'attachments'
+    }
   },
   { immediate: true },
 )
