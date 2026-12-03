@@ -18,7 +18,7 @@
 import FileTextIcon from '@/components/Icons/FileTextIcon.vue'
 import { createDocument } from '@/composables/document'
 import { useDocument } from '@/data/document'
-import { createListResource } from 'frappe-ui'
+import { createListResource, createResource } from 'frappe-ui'
 import { computed } from 'vue'
 
 const slug = (doctype) => doctype.toLowerCase().replace(/ /g, '-')
@@ -27,7 +27,13 @@ export function linkedTabs(parentDoctype, docname) {
   return (window.linked_tabs || [])
     .filter((t) => t.parent_doctype === parentDoctype)
     .map((t) => {
-      const list = createListResource({
+      // An attachment tab supplies permission-checked rows of { file, records }
+      // and a method that opens or creates a linked record for a direct upload.
+      const list = t.attachments ? createResource({
+        url: t.attachments.list_method,
+        params: { parent: docname },
+        auto: true,
+      }) : createListResource({
         type: 'list',
         doctype: t.doctype,
         cache: ['linkedTab', t.doctype, docname],
@@ -41,7 +47,8 @@ export function linkedTabs(parentDoctype, docname) {
       return {
         name: t.label,
         // the value is the address hash and the remembered last tab: no space or slash
-        value: slug(t.doctype),
+        value: t.attachments ? 'attachments' : slug(t.doctype),
+        previousValue: t.attachments ? slug(t.doctype) : undefined,
         label: __(t.label),
         iconLeft: FileTextIcon,
         count: computed(() => list.data?.length ?? 0),
