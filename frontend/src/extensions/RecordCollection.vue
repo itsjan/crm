@@ -80,6 +80,9 @@
       {{ __('Loading...') }}
     </p>
     <div ref="host" class="mx-3 sm:mx-5" />
+    <Teleport v-if="tree && type === 'tree'" :to="tree.target">
+      <RecordCollectionTree :model="tree" />
+    </Teleport>
   </div>
 </template>
 
@@ -91,6 +94,7 @@ import KanbanView from '@/components/Kanban/KanbanView.vue'
 import ViewControls from '@/components/ViewControls.vue'
 import { viewsStore } from '@/stores/views'
 import RecordListView from './RecordListView.vue'
+import RecordCollectionTree from './RecordCollectionTree.vue'
 
 const props = defineProps({ page: Object, docname: String, factory: Function })
 const route = useRoute()
@@ -117,6 +121,7 @@ const selectionKey = computed(() =>
 const host = ref(null)
 const controls = ref(null)
 const editor = shallowRef(null)
+const tree = shallowRef(null)
 const list = ref({})
 const loadMore = ref(0)
 const resizeColumn = ref(0)
@@ -142,7 +147,9 @@ async function initialize() {
   if (!props.factory || !host.value) return
   try {
     error.value = null
-    editor.value = await props.factory(host.value, changed)
+    editor.value = await props.factory(host.value, changed, (model) => {
+      tree.value = model
+    })
     quickFilters.value = editor.value.quickFilters
     show()
   } catch (e) {
@@ -156,7 +163,12 @@ function show() {
     type.value === 'tree' && list.value.data?.view_type === 'tree'
       ? list.value.data.data
       : null
-  editor.value.show(type.value, rows, route.query.question)
+  editor.value.show(
+    type.value,
+    rows,
+    route.query.question,
+    rows && list.value.data.tree_filters,
+  )
 }
 
 async function changed() {
