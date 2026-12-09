@@ -1,7 +1,7 @@
 <template>
-  <div class="flex h-screen w-screen">
+  <div class="crm-theme-shell flex h-screen w-screen">
     <MobileSidebar />
-    <div class="flex h-full flex-1 flex-col overflow-auto bg-surface-base">
+    <div class="crm-theme-main flex h-full flex-1 flex-col overflow-auto bg-surface-base">
       <MobileAppHeader />
       <slot />
     </div>
