@@ -15,15 +15,6 @@
           <Breadcrumbs v-else :items="breadcrumbs" />
         </div>
         <Button
-          v-if="page.collapsible_details"
-          class="ml-auto shrink-0"
-          :label="detailsCollapsed ? __('Show details') : __('Hide details')"
-          :iconLeft="detailsToggleIcon"
-          :aria-expanded="!detailsCollapsed"
-          aria-controls="record-details-panel"
-          @click="detailsCollapsed = !detailsCollapsed"
-        />
-        <Button
           v-if="headerSave"
           class="ml-auto shrink-0"
           variant="solid"
@@ -49,6 +40,25 @@
       </header>
     </LayoutHeader>
     <div class="crm-record crm-linked-record flex min-h-0 flex-1 flex-col overflow-y-auto md:flex-row md:overflow-hidden">
+      <!-- A collapsed panel keeps a rail on its side, like the CRM's sidebar. -->
+      <div
+        v-if="detailsCollapsed"
+        class="crm-record-aside flex shrink-0 flex-col border-b p-2 md:h-full md:w-12 md:border-b-0"
+        :class="page.activity_tabs ? 'md:order-last md:border-l' : 'md:border-r'"
+      >
+        <SidebarItem
+          id="record-details-expand"
+          class="md:mt-auto"
+          :label="__('Expand')"
+          :aria-expanded="false"
+          aria-controls="record-details-panel"
+          @click="toggleDetails"
+        >
+          <template #prefix>
+            <CollapseSidebar class="size-4 text-ink-gray-7" :class="detailsIconClass(false)" />
+          </template>
+        </SidebarItem>
+      </div>
       <component
         :is="narrow ? 'div' : Resizer"
         id="record-details-panel"
@@ -77,6 +87,19 @@
         <div v-else class="flex items-center gap-2 px-5 py-4" role="status">
           <LoadingIndicator class="h-5 w-5" />
           {{ __('Loading...') }}
+        </div>
+        <div v-if="page.collapsible_details" class="mt-auto p-2">
+          <SidebarItem
+            id="record-details-collapse"
+            :label="__('Collapse')"
+            :aria-expanded="true"
+            aria-controls="record-details-panel"
+            @click="toggleDetails"
+          >
+            <template #prefix>
+              <CollapseSidebar class="size-4 text-ink-gray-7" :class="detailsIconClass(true)" />
+            </template>
+          </SidebarItem>
         </div>
       </component>
       <div v-if="tabs.length || page.form_fields?.length || page.record_views?.doctype" class="flex min-w-0 flex-1 flex-col overflow-auto">
@@ -204,8 +227,9 @@ import { getMeta } from '@/stores/meta'
 import { getSettings } from '@/stores/settings'
 import { htmlToText, sanitizeHTML } from '@/utils'
 import { spriteIcon } from '@/utils/spriteIcon'
-import { call, createResource, Dialog, Breadcrumbs, Tabs, usePageMeta } from 'frappe-ui'
-import { computed, ref, shallowRef, unref, watch } from 'vue'
+import CollapseSidebar from '@/components/Icons/CollapseSidebar.vue'
+import { call, createResource, Dialog, Breadcrumbs, SidebarItem, sidebarCollapsedKey, Tabs, usePageMeta } from 'frappe-ui'
+import { computed, nextTick, provide, ref, shallowRef, unref, watch } from 'vue'
 import { saveRecord } from './saveRecord'
 import RecordCollection from './RecordCollection.vue'
 import ViewBreadcrumbs from '@/components/ViewBreadcrumbs.vue'
@@ -242,11 +266,20 @@ const narrow = useMediaQuery('(max-width: 767px)')
 const detailsCollapsed = props.page.collapsible_details
   ? useStorage(`crm:record-details:${props.page.doctype}:collapsed`, true)
   : ref(false)
-const detailsToggleIcon = computed(() => {
-  if (narrow.value) return detailsCollapsed.value ? 'lucide-chevron-down' : 'lucide-chevron-up'
-  const pointsRight = props.page.activity_tabs ? !detailsCollapsed.value : detailsCollapsed.value
-  return pointsRight ? 'lucide-chevron-right' : 'lucide-chevron-left'
-})
+// The panel's Collapse and Expand are the CRM sidebar's: SidebarItem shows the rail's
+// control as an icon with its label as a tooltip. On a phone the rail is a row.
+provide(sidebarCollapsedKey, computed(() => detailsCollapsed.value && !narrow.value))
+// The sidebar's icon points left. Collapse points to the panel's edge, Expand away from it.
+function detailsIconClass(collapse) {
+  if (narrow.value) return collapse ? 'rotate-90' : '-rotate-90'
+  return Boolean(props.page.activity_tabs) === collapse ? '[transform:rotateY(180deg)]' : ''
+}
+// The other control takes the focus, as the sidebar's single control keeps it.
+async function toggleDetails() {
+  detailsCollapsed.value = !detailsCollapsed.value
+  await nextTick()
+  window.document.getElementById(detailsCollapsed.value ? 'record-details-expand' : 'record-details-collapse')?.focus()
+}
 const { brand } = getSettings()
 const { document, permissions } = useDocument(props.page.doctype, props.docname)
 const { doctypeMeta } = getMeta(props.page.doctype)
