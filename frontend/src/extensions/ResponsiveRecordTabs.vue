@@ -71,7 +71,8 @@ useResizeObserver(measuredElements, () => {
     .reduce((sum, side) => sum + parseFloat(listStyle[side]), 0)
   measurements.value = {
     available: bar.value.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - inset,
-    menu: menu.value.getBoundingClientRect().width + parseFloat(style.columnGap),
+    menu: menu.value.getBoundingClientRect().width + parseFloat(style.columnGap)
+      + parseFloat(getComputedStyle(menu.value).marginRight),
     gap: parseFloat(listStyle.columnGap) || 0,
     widths: new Map(triggers.value.map(({ $el }) => [$el.dataset.view, $el.getBoundingClientRect().width])),
   }
@@ -113,22 +114,26 @@ const options = computed(() => props.tabs.filter(tab => !visible.value.has(tab.v
   align-items: center;
   flex: none;
   gap: .5rem;
-  padding-inline: .75rem;
+  padding-inline: 0 .75rem;
   overflow: hidden;
   border-bottom: 1px solid var(--outline-gray-1);
 }
+/* The tab row of the Deal page (pages/Deal.vue); the bar's border completes its 45 px. */
 .record-tabs-bar .record-tabs-list {
   flex: 1;
   min-width: 0;
+  min-height: 44px;
   overflow: clip;
-  padding-inline: 0;
+  padding-inline: 1.25rem;
   border: 0;
-  column-gap: .75rem;
+  column-gap: 22px;
 }
 .record-tabs-list :deep([role='tab']) {
   flex: none;
+  padding-inline: .25rem;
   white-space: nowrap;
 }
+.record-tabs-list :deep([data-slot='tab-indicator']) { --tw-translate-y: 0px; }
 .record-tabs-bar .off-rail {
   position: absolute;
   inset-inline-start: 0;
