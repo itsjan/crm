@@ -92,6 +92,7 @@ import { useRoute, useRouter } from 'vue-router'
 import ErrorPage from '@/components/ErrorPage.vue'
 import KanbanView from '@/components/Kanban/KanbanView.vue'
 import ViewControls from '@/components/ViewControls.vue'
+import { useUnsavedChangesWarning } from '@/composables/useUnsavedChangesWarning'
 import { viewsStore } from '@/stores/views'
 import RecordListView from './RecordListView.vue'
 import RecordCollectionTree from './RecordCollectionTree.vue'
@@ -224,6 +225,10 @@ function translatedField(row, key) {
   const field = list.value.data?.fields.find((field) => field.fieldname === key)
   return field?.fieldtype === 'Select' ? __(row[key]) : row[key]
 }
+
+// An editor that reports unsaved input (`hasUnsavedChanges`) makes the browser ask before a
+// reload or a close, as on the Lead and Deal pages; also while its tab is not selected.
+useUnsavedChangesWarning(() => Boolean(editor.value?.hasUnsavedChanges))
 
 onMounted(initialize)
 watch(() => props.factory, initialize)
