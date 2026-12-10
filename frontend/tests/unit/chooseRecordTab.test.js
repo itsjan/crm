@@ -1,31 +1,31 @@
 import { chooseRecordTab } from '@/extensions/chooseRecordTab'
 
-const tabs = ['answers', 'application-attachments']
-const collectionTab = 'answers'
+const tabs = ['items', 'summary']
+const collectionTab = 'items'
 
 describe('chooseRecordTab', () => {
   it('opens the tab the hash names, also over a selected item and the remembered tab', () => {
     expect(
       chooseRecordTab(tabs, {
-        hash: '#application-attachments',
+        hash: '#summary',
         collectionTab,
         itemSelected: true,
-        remembered: 'answers',
+        remembered: 'items',
       }),
-    ).toBe('application-attachments')
+    ).toBe('summary')
   })
 
   it('ignores a hash that names no tab of the page', () => {
     expect(
-      chooseRecordTab(tabs, { hash: '#attachments', collectionTab, remembered: 'application-attachments' }),
-    ).toBe('application-attachments')
-    expect(chooseRecordTab(tabs, { hash: '#attachments', collectionTab })).toBe('answers')
+      chooseRecordTab(tabs, { hash: '#attachments', collectionTab, remembered: 'summary' }),
+    ).toBe('summary')
+    expect(chooseRecordTab(tabs, { hash: '#attachments', collectionTab })).toBe('items')
   })
 
   it('opens the collection tab for an address that selects an item and names no tab', () => {
     expect(
-      chooseRecordTab(tabs, { collectionTab, itemSelected: true, remembered: 'application-attachments' }),
-    ).toBe('answers')
+      chooseRecordTab(tabs, { collectionTab, itemSelected: true, remembered: 'summary' }),
+    ).toBe('items')
   })
 
   it('does not open a collection tab the page does not have', () => {
@@ -35,17 +35,15 @@ describe('chooseRecordTab', () => {
   })
 
   it('opens the remembered tab', () => {
-    expect(chooseRecordTab(tabs, { collectionTab, remembered: 'application-attachments' })).toBe(
-      'application-attachments',
-    )
+    expect(chooseRecordTab(tabs, { collectionTab, remembered: 'summary' })).toBe('summary')
   })
 
   it('opens the first tab when nothing is remembered or the remembered tab is gone', () => {
-    expect(chooseRecordTab(tabs, { collectionTab })).toBe('answers')
-    expect(chooseRecordTab(tabs, { collectionTab, remembered: 'calls' })).toBe('answers')
+    expect(chooseRecordTab(tabs, { collectionTab })).toBe('items')
+    expect(chooseRecordTab(tabs, { collectionTab, remembered: 'calls' })).toBe('items')
   })
 
   it('chooses nothing before the tabs are known', () => {
-    expect(chooseRecordTab([], { hash: '#answers', remembered: 'answers' })).toBe('')
+    expect(chooseRecordTab([], { hash: '#items', remembered: 'items' })).toBe('')
   })
 })
