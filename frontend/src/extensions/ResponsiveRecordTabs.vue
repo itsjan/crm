@@ -65,10 +65,14 @@ useResizeObserver(measuredElements, () => {
   if (!bar.value || !menu.value || !triggers.value.length) return
   const list = bar.value.querySelector('[role="tablist"]')
   const style = getComputedStyle(bar.value)
+  const listStyle = getComputedStyle(list)
+  // The theme gives the tab row its own margin, border and padding.
+  const inset = ['marginLeft', 'marginRight', 'borderLeftWidth', 'borderRightWidth', 'paddingLeft', 'paddingRight']
+    .reduce((sum, side) => sum + parseFloat(listStyle[side]), 0)
   measurements.value = {
-    available: bar.value.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
+    available: bar.value.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - inset,
     menu: menu.value.getBoundingClientRect().width + parseFloat(style.columnGap),
-    gap: parseFloat(getComputedStyle(list).columnGap) || 0,
+    gap: parseFloat(listStyle.columnGap) || 0,
     widths: new Map(triggers.value.map(({ $el }) => [$el.dataset.view, $el.getBoundingClientRect().width])),
   }
 })

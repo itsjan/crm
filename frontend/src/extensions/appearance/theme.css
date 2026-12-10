@@ -253,7 +253,14 @@ html:root .font-sans { font-family: var(--crm-body-family); }
   background: color-mix(in srgb, var(--surface-base) 65%, transparent);
   box-shadow: var(--crm-inset);
 }
-:root:not([data-theme='dark']) .crm-material-tabs > [data-slot='tab-list'] {
+/* The composed tab bar (ResponsiveRecordTabs) wraps the tab row and its overflow menu. */
+:root:not([data-theme='dark']) .crm-material-tabs > .record-tabs-bar {
+  padding-inline: 0;
+  border-bottom: 0;
+}
+:root:not([data-theme='dark']) .crm-material-tabs > .record-tabs-bar > .record-tabs-menu { margin-inline-end: 10px; }
+:root:not([data-theme='dark']) .crm-material-tabs > [data-slot='tab-list'],
+:root:not([data-theme='dark']) .crm-material-tabs > .record-tabs-bar > [data-slot='tab-list'] {
   align-self: stretch;
   min-height: 38px;
   flex-shrink: 0;
@@ -266,7 +273,8 @@ html:root .font-sans { font-family: var(--crm-body-family); }
   background: var(--crm-well);
   box-shadow: var(--crm-inset);
 }
-:root:not([data-theme='dark']) .crm-material-tabs > [data-slot='tab-list'] > [role='tab'] {
+:root:not([data-theme='dark']) .crm-material-tabs > [data-slot='tab-list'] > [role='tab'],
+:root:not([data-theme='dark']) .crm-material-tabs > .record-tabs-bar > [data-slot='tab-list'] > [role='tab'] {
   min-height: 28px;
   flex: none;
   padding: 1px 10px;
@@ -274,17 +282,20 @@ html:root .font-sans { font-family: var(--crm-body-family); }
   border-radius: 8px;
   color: var(--ink-gray-7);
 }
-:root:not([data-theme='dark']) .crm-material-tabs > [data-slot='tab-list'] > [role='tab']:hover {
+:root:not([data-theme='dark']) .crm-material-tabs > [data-slot='tab-list'] > [role='tab']:hover,
+:root:not([data-theme='dark']) .crm-material-tabs > .record-tabs-bar > [data-slot='tab-list'] > [role='tab']:hover {
   background-color: var(--crm-glass);
 }
-:root:not([data-theme='dark']) .crm-material-tabs > [data-slot='tab-list'] > [aria-selected='true'] {
+:root:not([data-theme='dark']) .crm-material-tabs > [data-slot='tab-list'] > [aria-selected='true'],
+:root:not([data-theme='dark']) .crm-material-tabs > .record-tabs-bar > [data-slot='tab-list'] > [aria-selected='true'] {
   border-color: var(--crm-record-divider);
   background: var(--crm-material);
   box-shadow: var(--crm-raised);
   color: var(--crm-navy);
   font-weight: 650;
 }
-:root:not([data-theme='dark']) .crm-material-tabs > [data-slot='tab-list'] > [data-slot='tab-indicator'] { display: none; }
+:root:not([data-theme='dark']) .crm-material-tabs > [data-slot='tab-list'] > [data-slot='tab-indicator'],
+:root:not([data-theme='dark']) .crm-material-tabs > .record-tabs-bar > [data-slot='tab-list'] > [data-slot='tab-indicator'] { display: none; }
 :root:not([data-theme='dark']) .crm-material-tabs [role='tab']:focus-visible {
   outline: var(--focus-outline-default);
   outline-offset: -2px;

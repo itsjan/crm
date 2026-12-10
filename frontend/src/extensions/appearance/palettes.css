@@ -184,7 +184,8 @@
       --crm-button-light: var(--palette-action);
       --crm-button-dark: color-mix(in srgb, var(--palette-action) 72%, var(--palette-ink));
     }
-    & .crm-material-tabs > [data-slot='tab-list'] > [aria-selected='true'] {
+    & .crm-material-tabs > [data-slot='tab-list'] > [aria-selected='true'],
+    & .crm-material-tabs > .record-tabs-bar > [data-slot='tab-list'] > [aria-selected='true'] {
       color: var(--palette-action);
     }
     & .vgl-item:nth-child(4n + 2) .crm-metric { background: color-mix(in srgb, var(--palette-paper) 87%, var(--palette-slate)); }
