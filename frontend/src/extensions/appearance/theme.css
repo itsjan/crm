@@ -437,7 +437,7 @@ html:root button[role='switch'][data-slot='control']:disabled { opacity: .5; }
 /* A portaled dialog lives under body, outside the CRM layout. */
 :root:not([data-theme='dark']) .dialog-overlay {
   background: color-mix(in srgb, var(--crm-navy) 30%, transparent);
-  backdrop-filter: blur(3px);
+  backdrop-filter: blur(1px);
 }
 :root:not([data-theme='dark']) .dialog-content[role='dialog'] {
   --surface-elevation-1: color-mix(in srgb, var(--surface-base) 38%, white);
