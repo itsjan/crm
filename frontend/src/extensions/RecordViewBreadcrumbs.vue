@@ -21,7 +21,11 @@ const route = useRoute()
 const router = useRouter()
 const controls = computed(() => {
   const { query_param, options } = props.page.record_views
-  const selected = options.find((view) => view.name === route.query[query_param]) || options[0]
+  const fallback = props.page.record_views.default
+  const selected =
+    options.find((view) => view.name === route.query[query_param]) ||
+    options.find((view) => view.name === fallback) ||
+    options[0]
   const views = options.map((view, index) => ({
     name: view.name,
     label: __(view.label),

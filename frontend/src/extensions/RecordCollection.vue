@@ -112,7 +112,7 @@ const type = computed(() => {
   const chosen = route.query[config.query_param] || defaultView.value?.type
   return config.options.some((option) => option.name === chosen)
     ? chosen
-    : 'list'
+    : config.default || 'list'
 })
 const viewName = computed(
   () =>
