@@ -96,7 +96,13 @@ import { viewsStore } from '@/stores/views'
 import RecordListView from './RecordListView.vue'
 import RecordCollectionTree from './RecordCollectionTree.vue'
 
-const props = defineProps({ page: Object, docname: String, factory: Function })
+const props = defineProps({
+  page: Object,
+  docname: String,
+  factory: Function,
+  // false while the collection is kept mounted on a tab that is not selected
+  active: { type: Boolean, default: true },
+})
 const route = useRoute()
 const router = useRouter()
 const config = props.page.record_views
@@ -141,6 +147,7 @@ const options = computed(() => ({
   initialFilters:
     carried.value?.key === selectionKey.value ? carried.value.filters : null,
   quickFilters: quickFilters.value,
+  inactive: !props.active,
 }))
 
 async function initialize() {

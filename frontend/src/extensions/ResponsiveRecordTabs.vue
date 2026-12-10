@@ -31,7 +31,14 @@
         </Dropdown>
       </div>
     </div>
-    <TabPanel v-for="tab in tabs" :key="tab.value" :value="tab.value">
+    <!-- A `keepMounted` tab keeps its content, and what the user typed there, while another
+         tab is selected: hidden, and out of reach of the pointer and the keyboard. -->
+    <TabPanel
+      v-for="tab in tabs"
+      :key="tab.value"
+      :value="tab.value"
+      v-bind="tab.keepMounted ? { forceMount: true, hidden: tab.value !== selected, inert: tab.value !== selected } : {}"
+    >
       <slot name="tab-panel" :tab="tab" />
     </TabPanel>
   </Tabs>

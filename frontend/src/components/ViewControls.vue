@@ -1050,7 +1050,8 @@ const filterableFields = createResource({
 
 const flatFilterOptions = ref({})
 
-useCommandPaletteContext(() => listCommands())
+// fund: a record collection on a tab that is not selected offers no commands.
+useCommandPaletteContext(() => (props.options.inactive ? [] : listCommands()))
 
 watch(commandPaletteOpen, (open) => {
   if (open && !Object.keys(flatFilterOptions.value).length) {

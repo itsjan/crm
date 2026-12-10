@@ -8,7 +8,7 @@
     <LayoutHeader>
       <header class="flex h-10.5 min-w-0 items-center justify-between gap-2 py-[7px] pl-2 sm:pl-5">
         <div class="min-w-0 overflow-x-auto">
-          <ViewBreadcrumbs v-if="page.record_views?.doctype" :routeName="page.label" :modelValue="collection?.controls">
+          <ViewBreadcrumbs v-if="page.record_views?.doctype" :routeName="page.label" :modelValue="collectionShown ? collection?.controls : undefined">
             <Breadcrumbs :items="breadcrumbs" />
           </ViewBreadcrumbs>
           <RecordViewBreadcrumbs v-else-if="page.record_views" :page="page" :items="breadcrumbs" />
@@ -24,7 +24,7 @@
           @click="detailsCollapsed = !detailsCollapsed"
         />
         <Button
-          v-if="page.activity_tabs"
+          v-if="headerSave"
           class="ml-auto shrink-0"
           variant="solid"
           :label="__('Save')"
@@ -81,14 +81,14 @@
       </component>
       <div v-if="tabs.length || page.form_fields?.length || page.record_views?.doctype" class="flex min-w-0 flex-1 flex-col overflow-auto">
         <RecordCollection
-          v-if="page.record_views?.doctype"
+          v-if="page.record_views?.doctype && !collectionTab"
           ref="collection"
           :page="page"
           :docname="docname"
           :factory="document.collectionFactory"
         />
         <section
-          v-if="page.form_fields?.length && !page.activity_tabs"
+          v-if="page.form_fields?.length && !page.activity_tabs && !pageTabs.length"
           class="min-w-0 shrink-0 px-4 py-5 sm:px-8"
         >
           <div class="mb-4 flex items-center justify-between gap-3">
@@ -110,7 +110,7 @@
             :docname="docname"
           />
         </section>
-        <p v-if="page.activity_tabs && formSave.error" role="alert" class="px-4 py-2 text-ink-red-3">{{ formSave.error.messages?.[0] || formSave.error.message }}</p>
+        <p v-if="headerSave && formSave.error" role="alert" class="px-4 py-2 text-ink-red-3">{{ formSave.error.messages?.[0] || formSave.error.message }}</p>
         <component
           :is="responsiveTabs ? ResponsiveRecordTabs : Tabs"
           v-if="tabs.length"
@@ -132,15 +132,23 @@
             </Badge>
           </template>
           <template #tab-panel="{ tab }">
+            <RecordCollection
+              v-if="tab.content === 'record_views'"
+              ref="collection"
+              :page="page"
+              :docname="docname"
+              :factory="document.collectionFactory"
+              :active="collectionShown"
+            />
             <AttachmentRecords
-              v-if="tab.linked?.attachments"
+              v-else-if="tab.linked?.attachments"
               :key="docname"
               :linked="tab.linked"
               :docname="docname"
               :writable="Boolean(permissions.data?.permissions?.write)"
             />
             <LinkedTab v-else-if="tab.linked" :key="tab.value" :tab="tab" :header="false" />
-            <section v-else-if="tab.value === 'data'" class="record-data min-w-0 px-4 py-5 sm:px-6">
+            <section v-else-if="tab.content || tab.value === 'data'" class="record-data min-w-0 px-4 py-5 sm:px-6">
               <FieldLayout
                 v-if="formTabs.length"
                 :tabs="formTabs"
@@ -190,11 +198,12 @@ import EmptyState from '@/components/ListViews/EmptyState.vue'
 import Resizer from '@/components/Resizer.vue'
 import FieldLayout from '@/components/FieldLayout/FieldLayout.vue'
 import SidePanelLayout from '@/components/SidePanelLayout.vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useDocument, markDocumentAsDeleted, unmarkDocumentAsDeleted, expireDeletionMarker } from '@/data/document'
 import { getMeta } from '@/stores/meta'
 import { getSettings } from '@/stores/settings'
 import { htmlToText, sanitizeHTML } from '@/utils'
+import { spriteIcon } from '@/utils/spriteIcon'
 import { call, createResource, Dialog, Breadcrumbs, Tabs, usePageMeta } from 'frappe-ui'
 import { computed, ref, shallowRef, unref, watch } from 'vue'
 import { saveRecord } from './saveRecord'
@@ -207,6 +216,7 @@ import RecordViewBreadcrumbs from './RecordViewBreadcrumbs.vue'
 import Activities from '@/components/Activities/Activities.vue'
 import { activityTabs } from '@/components/Activities/activityTabs'
 import { useRecordTab } from '@/extensions/useRecordTab'
+import { chooseRecordTab } from './chooseRecordTab'
 import { linkedTabs } from './linkedTabs'
 import { getParentPage, getRecordRoute } from './pages'
 
@@ -216,7 +226,18 @@ const props = defineProps({
 })
 
 const collection = ref(null)
-const responsiveTabs = computed(() => props.page.activity_tabs && window.responsive_record_tabs)
+// Tabs a page declares before its activity and linked tabs:
+//
+//   "tabs": [
+//       {"value": "items", "label": "Items", "icon": "list-checks", "content": "record_views"},
+//       {"value": "summary", "label": "Summary", "icon": "table", "content": "form_fields"},
+//   ]
+//
+// `content` names what the tab shows: the page's record collection or its form fields.
+const pageTabs = props.page.tabs || []
+const collectionTab = pageTabs.find((tab) => tab.content === 'record_views')?.value
+// Only the composed tab bar can keep one panel mounted.
+const responsiveTabs = computed(() => pageTabs.length || (props.page.activity_tabs && window.responsive_record_tabs))
 const narrow = useMediaQuery('(max-width: 767px)')
 const detailsCollapsed = props.page.collapsible_details
   ? useStorage(`crm:record-details:${props.page.doctype}:collapsed`, true)
@@ -231,6 +252,7 @@ const { document, permissions } = useDocument(props.page.doctype, props.docname)
 const { doctypeMeta } = getMeta(props.page.doctype)
 const title = computed(() => document.doc?.[props.page.title_field] || props.docname)
 
+const route = useRoute()
 const router = useRouter()
 const showDelete = ref(false)
 const deleting = ref(false)
@@ -310,13 +332,47 @@ const sideSections = computed(() => {
   }))
 })
 
+// With declared tabs the stacked form and its Save button are gone. A fields tab the
+// user can edit keeps the header Save button; otherwise a side panel edit saves on blur.
+const formEditable = computed(() => formTabs.value[0]?.sections[0].columns[0].fields.some(
+  (field) => !field.read_only && !['HTML', 'Button', 'Heading', 'Image'].includes(field.fieldtype),
+))
+const headerSave = computed(() => props.page.activity_tabs || (pageTabs.length && formEditable.value))
+
 function onSideFieldChange() {
-  if (!props.page.form_fields?.length) return saveFieldChange()
+  if (!props.page.form_fields?.length || (pageTabs.length && !formEditable.value)) return saveFieldChange()
 }
 
 const tabs = shallowRef([])
-const activeTab = useRecordTab(props.page.doctype, props.docname, tabs, props.page.activity_tabs ? 'data' : '')
+const rememberedTab = useRecordTab(props.page.doctype, props.docname, tabs, props.page.activity_tabs ? 'data' : '')
+// A page with declared tabs names its tab in the address hash. A tab switch replaces the
+// hash and keeps the query, so Back leaves the page and a reload returns to the tab.
+const activeTab = pageTabs.length
+  ? computed({
+      get: () => chooseRecordTab(tabs.value.map((tab) => tab.value), {
+        hash: route.hash,
+        collectionTab,
+        itemSelected: Boolean(route.query.question),
+        remembered: rememberedTab.value,
+      }),
+      set: (value) => router.replace({ query: route.query, hash: '#' + value }),
+    })
+  : rememberedTab
 const activeLinkedTab = computed(() => tabs.value.find((tab) => tab.value === activeTab.value))
+const collectionShown = computed(() => !collectionTab || activeTab.value === collectionTab)
+
+if (pageTabs.length) {
+  watch(
+    [activeTab, () => route.hash],
+    ([value]) => {
+      // While the page is being left the route is already the next page's.
+      if (!value || route.name !== props.page.doctype || route.params.docname !== props.docname) return
+      rememberedTab.value = value
+      if (route.hash !== '#' + value) router.replace({ query: route.query, hash: '#' + value })
+    },
+    { immediate: true },
+  )
+}
 
 watch(
   () => document.doc?.name,
@@ -325,7 +381,14 @@ watch(
     sections.fetch()
     const linked = linkedTabs(props.page.doctype, name)
     const activity = props.page.activity_tabs ? activityTabs() : []
-    tabs.value = [...activity.filter(tab => !linked.some(item => item.value === tab.value)), ...linked]
+    const declared = pageTabs.map((tab) => ({
+      value: tab.value,
+      label: __(tab.label),
+      iconLeft: spriteIcon(tab.icon),
+      content: tab.content,
+      keepMounted: tab.value === collectionTab,
+    }))
+    tabs.value = [...declared, ...activity.filter(tab => !linked.some(item => item.value === tab.value)), ...linked]
     if (router.currentRoute.value.hash === '#attachments' && linked.some(tab => tab.value === 'attachments')) {
       activeTab.value = 'attachments'
     }
