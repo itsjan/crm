@@ -85,7 +85,7 @@
             >
               <template #item="{ element: fields }">
                 <div
-                  class="relative pt-3 px-3.5 pb-2.5 rounded-6 border bg-surface-base text-base flex flex-col text-ink-gray-9"
+                  class="crm-raised-card relative pt-3 px-3.5 pb-2.5 rounded-6 border bg-surface-base text-base flex flex-col text-ink-gray-9"
                   :data-name="fields.name"
                   :tabindex="options.onClick && !options.getRoute ? 0 : undefined"
                   :role="options.onClick && !options.getRoute ? 'button' : undefined"

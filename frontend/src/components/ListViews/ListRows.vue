@@ -21,6 +21,7 @@
       </ListGroupHeader>
       <ListGroupRows :group="group">
         <ListRow
+          class="crm-list-row"
           v-for="row in group.rows"
           :key="row.name"
           v-slot="{ idx, column, item }"
@@ -35,6 +36,7 @@
   </div>
   <ListRows v-else ref="scrollContainer" class="mx-3 sm:mx-5">
     <ListRow
+      class="crm-list-row"
       v-for="row in reactivieRows"
       :key="row.name"
       v-slot="{ idx, column, item }"
