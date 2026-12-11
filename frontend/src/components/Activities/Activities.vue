@@ -522,6 +522,7 @@ import EmailArea from '@/components/Activities/EmailArea.vue'
 import CommentArea from '@/components/Activities/CommentArea.vue'
 import CallArea from '@/components/Activities/CallArea.vue'
 import NoteArea from '@/components/Activities/NoteArea.vue'
+import { highlightRow } from '@/extensions/highlightRow' // fund
 import { useNoteView } from '@/composables/noteView'
 import TaskArea from '@/components/Activities/TaskArea.vue'
 import AttachmentArea from '@/components/Activities/AttachmentArea.vue'
@@ -994,6 +995,7 @@ function scroll(hash) {
       el.scrollIntoView({ behavior: 'smooth' })
       el.focus()
     }
+    if (hash && el) highlightRow(el) // fund: the row an address points at is highlighted
   }, 500)
 }
 
