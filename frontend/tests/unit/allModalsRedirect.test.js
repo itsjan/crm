@@ -26,8 +26,8 @@ function mountModals() {
       h(AllModals, {
         ref: modals,
         modelValue: { reload: vi.fn() },
-        doctype: 'FUND Application',
-        doc: { name: 'FUND-APP-0001' },
+        doctype: 'Some Record',
+        doc: { name: 'REC-0001' },
         onRedirect,
       }),
   })
@@ -55,7 +55,7 @@ describe('AllModals after creating', () => {
   })
 
   it('hands the tab to the page on any other route, without navigating', () => {
-    state.route = { name: 'FUND Application', hash: '#activity' }
+    state.route = { name: 'Some Record', hash: '#activity' }
     const { modals, onRedirect, app } = mountModals()
     modals.value.showTask()
     state.modal.callbacks.afterInsert({ doctype: 'CRM Task' })

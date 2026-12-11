@@ -21,7 +21,7 @@ describe('offersAction', () => {
   })
 
   it('leaves out an action whose tab the page does not show', () => {
-    expect(offered(['answers', 'activity', 'emails', 'comments', 'calls', 'tasks', 'notes'])).toEqual([
+    expect(offered(['items', 'activity', 'emails', 'comments', 'calls', 'tasks', 'notes'])).toEqual([
       'Email', 'Comment', 'Log a Call', 'Note', 'Task', 'WhatsApp Message',
     ])
     expect(offered(['activity', 'notes'])).toEqual(['Note', 'WhatsApp Message'])

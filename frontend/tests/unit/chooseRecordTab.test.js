@@ -48,7 +48,7 @@ describe('chooseRecordTab', () => {
   })
 
   it('opens the tab of a <tab>/<anchor> hash', () => {
-    const page = ['answers', 'activity', 'tasks', 'notes']
+    const page = ['items', 'activity', 'tasks', 'notes']
     expect(chooseRecordTab(page, { hash: '#notes/x', remembered: 'tasks' })).toBe('notes')
     expect(chooseRecordTab(page, { hash: '#tasks', remembered: 'notes' })).toBe('tasks')
     expect(chooseRecordTab(page, { hash: '#calls/x', remembered: 'tasks' })).toBe('tasks')
@@ -64,8 +64,8 @@ describe('hashNamesTab', () => {
   it('rewrites a hash that names another tab, a row alone or nothing', () => {
     expect(hashNamesTab('#notes/x', 'tasks')).toBe(false)
     expect(hashNamesTab('#x', 'notes')).toBe(false)
-    expect(hashNamesTab('', 'answers')).toBe(false)
-    expect(hashNamesTab('#answers-x', 'answers')).toBe(false)
+    expect(hashNamesTab('', 'items')).toBe(false)
+    expect(hashNamesTab('#items-x', 'items')).toBe(false)
   })
 
   it('names no tab before one is selected', () => {
