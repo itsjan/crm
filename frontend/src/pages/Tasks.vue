@@ -121,15 +121,19 @@
     <template #actions="{ itemName }">
       <div class="flex gap-2 items-center justify-between">
         <div>
+          <!-- fund: the page registered for the record's type, or a Lead or a Deal; no button without one -->
           <Button
-            v-if="getRow(itemName, 'reference_docname').label"
+            v-if="
+              taskRecordRoute(
+                getRow(itemName, 'reference_doctype').label,
+                getRow(itemName, 'reference_docname').label,
+              )
+            "
             class="-ml-2"
             variant="ghost"
             size="sm"
             :label="
-              getRow(itemName, 'reference_doctype').label == 'CRM Deal'
-                ? __('Deal')
-                : __('Lead')
+              __(taskRecordLabel(getRow(itemName, 'reference_doctype').label))
             "
             :iconRight="ArrowUpRightIcon"
             @click.stop="
@@ -217,6 +221,7 @@ import EmptyState from '@/components/ListViews/EmptyState.vue'
 import KanbanView from '@/components/Kanban/KanbanView.vue'
 import DeleteLinkedDocModal from '@/components/DeleteLinkedDocModal.vue'
 import { useDoctypeModal } from '@/composables/doctypeModal'
+import { taskRecordRoute, taskRecordLabel } from '@/extensions/taskRecords' // fund: the page of a task's record
 import { getMeta } from '@/stores/meta'
 import { usersStore } from '@/stores/users'
 import { formatDate, sanitizeHTML } from '@/utils'
@@ -401,13 +406,8 @@ function actions(name) {
 }
 
 function redirect(doctype, docname) {
-  if (!docname) return
-  let name = doctype == 'CRM Deal' ? 'Deal' : 'Lead'
-  let params = { leadId: docname }
-  if (name == 'Deal') {
-    params = { dealId: docname }
-  }
-  router.push({ name: name, params: params })
+  let route = taskRecordRoute(doctype, docname) // fund: as the button
+  if (route) router.push(route)
 }
 
 const openTaskFromURL = () => {
