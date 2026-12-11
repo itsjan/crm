@@ -166,13 +166,13 @@ const options = computed(() => ({
 // The CRM's controls for an editor that draws its own form: `mountControl(kind, element,
 // props)` draws the control into the element, and again with new props when called again.
 // `link` is the link field; `markdown` the text editor with the toolbar of a Markdown text.
-const controls = {
+const formControls = {
   link: [Link, {}],
   markdown: [TextEditorControl, { toolbar: markdownToolbar }],
 }
 const { appContext } = getCurrentInstance()
 function mountControl(kind, element, controlProps) {
-  const [component, defaults] = controls[kind]
+  const [component, defaults] = formControls[kind]
   const node = h(component, { ...defaults, ...controlProps })
   node.appContext = appContext
   render(node, element)
