@@ -14,6 +14,7 @@ const props = defineProps({
 })
 
 const activities = defineModel({ type: Object })
+const emit = defineEmits(['redirect']) // fund: the tab after creating, on other pages
 
 const { showModal } = useDoctypeModal()
 const { completeStep } = useCrmOnboarding()
@@ -124,7 +125,7 @@ function redirect(tabName) {
     if (route.hash != hash) {
       router.push({ ...route, hash })
     }
-  }
+  } else emit('redirect', tabName) // fund
 }
 
 defineExpose({

@@ -496,11 +496,13 @@
     :doctype="doctype"
     @send="(t) => sendTemplate(t)"
   />
+  <!-- fund: on other pages than Lead and Deal the page selects the created kind's tab -->
   <AllModals
     ref="modalRef"
     v-model="all_activities"
     :doctype="doctype"
     :doc="doc"
+    @redirect="changeTabTo"
   />
   <FilesUploader
     v-model="showFilesUploader"
