@@ -41,7 +41,9 @@
       :rows="formattedRows"
       :doctype="doctype"
     >
-      <ListRowItem :item="item" :align="column.align" class="overflow-hidden">
+      <!-- The row's status and the column, for the styles of the app that owns the records. -->
+      <ListRowItem :item="item" :align="column.align" class="overflow-hidden"
+        :data-status="row.status" :data-column="column.key">
         <template #default="{ label }">
           <div
             v-if="['modified', 'creation'].includes(column.key)"
