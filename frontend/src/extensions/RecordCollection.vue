@@ -87,8 +87,18 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref, shallowRef, watch } from 'vue'
+import {
+  computed,
+  getCurrentInstance,
+  h,
+  onMounted,
+  ref,
+  render,
+  shallowRef,
+  watch,
+} from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import Link from '@/components/Controls/Link.vue'
 import ErrorPage from '@/components/ErrorPage.vue'
 import KanbanView from '@/components/Kanban/KanbanView.vue'
 import ViewControls from '@/components/ViewControls.vue'
@@ -151,13 +161,28 @@ const options = computed(() => ({
   inactive: !props.active,
 }))
 
+// The CRM's link field for an editor that draws its own form: `mountLink(element, props)` draws
+// it into the element, and again with new props (the chosen value) when called again.
+const { appContext } = getCurrentInstance()
+function mountLink(element, linkProps) {
+  const node = h(Link, linkProps)
+  node.appContext = appContext
+  render(node, element)
+}
+
 async function initialize() {
   if (!props.factory || !host.value) return
   try {
     error.value = null
-    editor.value = await props.factory(host.value, changed, (model) => {
-      tree.value = model
-    })
+    editor.value = await props.factory(
+      host.value,
+      changed,
+      (model) => {
+        tree.value = model
+      },
+      undefined,
+      mountLink,
+    )
     quickFilters.value = editor.value.quickFilters
     show()
   } catch (e) {
