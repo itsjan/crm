@@ -3,6 +3,7 @@ import { getMeta } from '@/stores/meta'
 import { getClassNames, createDocProxy } from '@/utils/scriptHelpers'
 import { renderFieldLayoutDialog } from '@/utils/renderFieldLayoutDialog'
 import { scriptToast } from '@/utils/scriptToast'
+import { useDoctypeModal } from '@/composables/doctypeModal' // fund: the record dialog for form scripts
 import { call, createListResource, toast } from 'frappe-ui'
 import { reactive } from 'vue'
 import router from '@/router'
@@ -74,6 +75,7 @@ export function getScript(doctype, view = 'Form') {
     helpers.router = router
     helpers.call = call
     helpers.formDialog = renderFieldLayoutDialog
+    helpers.showModal = useDoctypeModal().showModal // fund: the CRM's own record dialog
 
     helpers.throwError = (message) => {
       toast.error(message || __('An error occurred'))
