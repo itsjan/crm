@@ -1,7 +1,7 @@
 <template>
   <!-- One bubble for the step of the run in progress (extensions/walkthroughs.js).
-       It points at the step's control; without one on the page it waits in the
-       corner of the screen. An open dialog of the CRM hides it. -->
+       It points at the step's control on the step's own page; elsewhere it waits in
+       the corner of the screen with a way back to the step. An open dialog of the CRM hides it. -->
   <Popover
     v-if="shown"
     :key="`${run.name}-${run.step}-${Boolean(anchorEl)}`"
@@ -26,6 +26,7 @@
       <p class="text-p-sm text-ink-gray-7">{{ step.text }}</p>
       <div class="flex justify-end gap-2 pt-1">
         <Button
+          v-if="!isLast"
           variant="ghost"
           :label="__('End', null, 'Walkthrough')"
           @click="end"
@@ -56,6 +57,7 @@ import {
   fill,
   findAnchor,
   getWalkthroughs,
+  isStepPage,
   openStep,
   run,
 } from './walkthroughs'
@@ -106,7 +108,10 @@ function next(records = {}) {
 useIntervalFn(() => {
   if (!step.value) return
   dialogOpen.value = Boolean(document.querySelector('.dialog-overlay'))
-  anchorEl.value = findAnchor(step.value.anchor, run.value.records)
+  const path = router.currentRoute.value.path
+  anchorEl.value = isStepPage(path, step.value, run.value.records)
+    ? findAnchor(step.value.anchor, run.value.records)
+    : null
   misses.value = anchorEl.value ? 0 : misses.value + 1
   const doneRoute = fill(step.value.done_route, run.value.records)
   if (

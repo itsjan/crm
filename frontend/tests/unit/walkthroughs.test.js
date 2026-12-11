@@ -1,4 +1,4 @@
-import { fill, findAnchor } from '@/extensions/walkthroughs'
+import { fill, findAnchor, isStepPage } from '@/extensions/walkthroughs'
 
 describe('walkthroughs', () => {
   afterEach(() => (document.body.innerHTML = ''))
@@ -26,6 +26,13 @@ describe('walkthroughs', () => {
     )
     document.body.innerHTML += '<button data-walkthrough="new-note"></button>'
     expect(findAnchor(['new-note', 'notes-tab'], {}).tagName).toBe('BUTTON')
+  })
+
+  it('knows the step’s own page, not the same page of another record', () => {
+    const step = { route: '/deals/{deal}#notes' }
+    expect(isStepPage('/deals/D-1', step, { deal: 'D-1' })).toBe(true)
+    expect(isStepPage('/deals/D-2', step, { deal: 'D-1' })).toBe(false)
+    expect(isStepPage('/leads/L-1', {}, {})).toBe(false)
   })
 
   it('finds nothing without a control or an anchor', () => {

@@ -20,6 +20,7 @@
         </div>
       </ListGroupHeader>
       <ListGroupRows :group="group">
+        <!-- fund: data-walkthrough on the row (frontend/src/extensions/walkthroughs.js) -->
         <ListRow
           class="crm-list-row"
           :data-walkthrough="`row:${row.name}`"
@@ -36,6 +37,7 @@
     </div>
   </div>
   <ListRows v-else ref="scrollContainer" class="mx-3 sm:mx-5">
+    <!-- fund: data-walkthrough on the row (frontend/src/extensions/walkthroughs.js) -->
     <ListRow
       class="crm-list-row"
       :data-walkthrough="`row:${row.name}`"

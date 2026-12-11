@@ -25,6 +25,7 @@
       variant="solid"
       :options="callActions"
     />
+    <!-- fund: data-walkthrough on New Note (frontend/src/extensions/walkthroughs.js) -->
     <Button
       v-else-if="title == 'Notes'"
       data-walkthrough="new-note"

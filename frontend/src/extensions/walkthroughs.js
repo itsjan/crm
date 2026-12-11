@@ -44,6 +44,12 @@ export function openStep(router, step, records) {
   else router.push(route)
 }
 
+// A step's control is looked for only on the step's own page, so that the bubble never
+// points at the same control on another record (e.g. Convert to Deal of another Lead).
+export function isStepPage(path, step, records) {
+  return path === fill(step?.route, records)?.split('#')[0]
+}
+
 export function findAnchor(anchor, records, root = document) {
   for (const key of [].concat(anchor || [])) {
     const el = root.querySelector(`[data-walkthrough="${fill(key, records)}"]`)
