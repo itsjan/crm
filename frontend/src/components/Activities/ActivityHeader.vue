@@ -124,7 +124,7 @@ const defaultActions = computed(() => {
     },
     {
       icon: h(PhoneIcon, { class: 'h-4 w-4' }),
-      label: __('Log a Call'),
+      label: __('Log a Call', null, 'New menu'), // fund: the menu names the kind, the Calls button the action
       tab: 'calls', // fund
       onClick: () => props.modalRef.createCallLog(),
     },
@@ -149,7 +149,7 @@ const defaultActions = computed(() => {
     },
     {
       icon: h(AttachmentIcon, { class: 'h-4 w-4' }),
-      label: __('Upload Attachment'),
+      label: __('Upload Attachment', null, 'New menu'), // fund: as Log a Call
       tab: 'attachments', // fund
       onClick: () => (showFilesUploader.value = true),
     },
