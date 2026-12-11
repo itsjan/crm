@@ -178,22 +178,31 @@ function mountControl(kind, element, controlProps) {
   render(node, element)
 }
 
+// `showChart(config)` gives the record page a chart for its details panel (RecordDetailsChart),
+// `null` none. It is emptied when the editor is started and when that fails; a failed refresh
+// keeps it, as the editor then keeps its own numbers too.
+const chart = shallowRef(null)
+
 async function initialize() {
   if (!props.factory || !host.value) return
   try {
     error.value = null
+    chart.value = null
     editor.value = await props.factory(
       host.value,
       changed,
       (model) => {
         tree.value = model
       },
-      undefined,
+      (config) => {
+        chart.value = config || null
+      },
       mountControl,
     )
     quickFilters.value = editor.value.quickFilters
     show()
   } catch (e) {
+    chart.value = null
     error.value = e
   }
 }
@@ -272,5 +281,5 @@ watch(
     if (type.value === 'tree') show()
   },
 )
-defineExpose({ controls })
+defineExpose({ controls, chart })
 </script>

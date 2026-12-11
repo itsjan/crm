@@ -240,6 +240,9 @@ html:root .font-sans { font-family: var(--crm-body-family); }
   border-top: 1px solid var(--crm-record-divider);
 }
 :root:not([data-theme='dark']) .crm-record-aside .section-border { display: none; }
+:root:not([data-theme='dark']) .crm-record-aside .record-details-chart {
+  border-bottom-color: var(--crm-record-divider);
+}
 :root:not([data-theme='dark']) .crm-record-aside .field {
   border-radius: 7px;
 }

@@ -70,23 +70,27 @@
         <h1 class="truncate border-b px-5 py-4 text-xl-semibold" :title="title">
           {{ title }}
         </h1>
-        <SidePanelLayout
-          v-if="sections.data"
-          :sections="sideSections"
-          :recordLinks="recordLinks"
-          :doctype="page.doctype"
-          :docname="docname"
-          @reload="sections.reload"
-          @beforeFieldChange="onSideFieldChange"
-        />
-        <ErrorPage
-          v-else-if="sections.error"
-          :errorTitle="__('Error Occurred')"
-          :errorMessage="sections.error.messages?.[0] || __('An Error Occurred')"
-        />
-        <div v-else class="flex items-center gap-2 px-5 py-4" role="status">
-          <LoadingIndicator class="h-5 w-5" />
-          {{ __('Loading...') }}
+        <!-- A chart the collection's editor supplies scrolls with the fields. -->
+        <div class="min-h-0 flex-1 overflow-y-auto">
+          <RecordDetailsChart v-if="collection?.chart" :config="collection.chart" />
+          <SidePanelLayout
+            v-if="sections.data"
+            :sections="sideSections"
+            :recordLinks="recordLinks"
+            :doctype="page.doctype"
+            :docname="docname"
+            @reload="sections.reload"
+            @beforeFieldChange="onSideFieldChange"
+          />
+          <ErrorPage
+            v-else-if="sections.error"
+            :errorTitle="__('Error Occurred')"
+            :errorMessage="sections.error.messages?.[0] || __('An Error Occurred')"
+          />
+          <div v-else class="flex items-center gap-2 px-5 py-4" role="status">
+            <LoadingIndicator class="h-5 w-5" />
+            {{ __('Loading...') }}
+          </div>
         </div>
         <div v-if="page.collapsible_details" class="mt-auto p-2">
           <SidebarItem
@@ -230,7 +234,7 @@ import { htmlToText, sanitizeHTML } from '@/utils'
 import { spriteIcon } from '@/utils/spriteIcon'
 import CollapseSidebar from '@/components/Icons/CollapseSidebar.vue'
 import { call, createResource, Dialog, Breadcrumbs, SidebarItem, sidebarCollapsedKey, Tabs, usePageMeta } from 'frappe-ui'
-import { computed, nextTick, provide, ref, shallowRef, unref, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, provide, ref, shallowRef, unref, watch } from 'vue'
 import { saveRecord } from './saveRecord'
 import RecordCollection from './RecordCollection.vue'
 import ViewBreadcrumbs from '@/components/ViewBreadcrumbs.vue'
@@ -244,6 +248,10 @@ import { useRecordTab } from '@/extensions/useRecordTab'
 import { chooseRecordTab, hashNamesTab } from './chooseRecordTab'
 import { linkedTabs } from './linkedTabs'
 import { getParentPage, getRecordRoute } from './pages'
+// Fetched only when a page's editor supplies a chart.
+const RecordDetailsChart = defineAsyncComponent(
+  () => import('./RecordDetailsChart.vue'),
+)
 
 const props = defineProps({
   page: { type: Object, required: true },
