@@ -44,7 +44,7 @@
       <div
         v-if="detailsCollapsed"
         class="crm-record-aside flex shrink-0 flex-col border-b p-2 md:h-full md:w-12 md:border-b-0"
-        :class="page.activity_tabs ? 'md:order-last md:border-l' : 'md:border-r'"
+        :class="activityLayout ? 'md:order-last md:border-l' : 'md:border-r'"
       >
         <SidebarItem
           id="record-details-expand"
@@ -63,9 +63,9 @@
         :is="narrow ? 'div' : Resizer"
         id="record-details-panel"
         v-show="!detailsCollapsed"
-        :side="page.activity_tabs ? 'right' : 'left'"
+        :side="activityLayout ? 'right' : 'left'"
         class="crm-record-aside flex shrink-0 flex-col border-b md:h-full md:overflow-hidden md:border-b-0"
-        :class="page.activity_tabs ? 'md:order-last md:border-l' : 'md:border-r'"
+        :class="activityLayout ? 'md:order-last md:border-l' : 'md:border-r'"
       >
         <h1 class="truncate border-b px-5 py-4 text-xl-semibold" :title="title">
           {{ title }}
@@ -111,7 +111,7 @@
           :factory="document.collectionFactory"
         />
         <section
-          v-if="page.form_fields?.length && !page.activity_tabs && !pageTabs.length"
+          v-if="page.form_fields?.length && !activityLayout && !pageTabs.length"
           class="min-w-0 shrink-0 px-4 py-5 sm:px-8"
         >
           <div class="mb-4 flex items-center justify-between gap-3">
@@ -140,7 +140,7 @@
           v-model="activeTab"
           as="div"
           :tabs="tabs"
-          :class="{ 'activity-tabs': page.activity_tabs && !responsiveTabs }"
+          :class="{ 'activity-tabs': activityLayout && !responsiveTabs }"
           class="crm-material-tabs flex min-h-52 min-w-0 flex-1 flex-col overflow-hidden [&_[role='tablist']]:min-h-[45px] [&_[role='tablist']]:px-5 [&>[data-slot=tab-panel]]:min-h-0 [&>[data-slot=tab-panel]]:grow [&>[data-slot=tab-panel]]:overflow-auto"
         >
           <template #tab-suffix="{ tab, active }">
@@ -238,7 +238,7 @@ import AttachmentRecords from './AttachmentRecords.vue'
 import ResponsiveRecordTabs from './ResponsiveRecordTabs.vue'
 import RecordViewBreadcrumbs from './RecordViewBreadcrumbs.vue'
 import Activities from '@/components/Activities/Activities.vue'
-import { activityTabs } from '@/components/Activities/activityTabs'
+import { activityLayout as hasActivityLayout, pageActivityTabs } from './pageActivityTabs'
 import { useRecordTab } from '@/extensions/useRecordTab'
 import { chooseRecordTab } from './chooseRecordTab'
 import { linkedTabs } from './linkedTabs'
@@ -260,8 +260,10 @@ const collection = ref(null)
 // `content` names what the tab shows: the page's record collection or its form fields.
 const pageTabs = props.page.tabs || []
 const collectionTab = pageTabs.find((tab) => tab.content === 'record_views')?.value
+// `activity_tabs` without declared tabs also sets the layout; with them it adds tabs only.
+const activityLayout = hasActivityLayout(props.page)
 // Only the composed tab bar can keep one panel mounted.
-const responsiveTabs = computed(() => pageTabs.length || (props.page.activity_tabs && window.responsive_record_tabs))
+const responsiveTabs = computed(() => pageTabs.length || (activityLayout && window.responsive_record_tabs))
 const narrow = useMediaQuery('(max-width: 767px)')
 const detailsCollapsed = props.page.collapsible_details
   ? useStorage(`crm:record-details:${props.page.doctype}:collapsed`, true)
@@ -272,7 +274,7 @@ provide(sidebarCollapsedKey, computed(() => detailsCollapsed.value && !narrow.va
 // The sidebar's icon points left. Collapse points to the panel's edge, Expand away from it.
 function detailsIconClass(collapse) {
   if (narrow.value) return collapse ? 'rotate-90' : '-rotate-90'
-  return Boolean(props.page.activity_tabs) === collapse ? '[transform:rotateY(180deg)]' : ''
+  return activityLayout === collapse ? '[transform:rotateY(180deg)]' : ''
 }
 // The other control takes the focus, as the sidebar's single control keeps it.
 async function toggleDetails() {
@@ -370,14 +372,14 @@ const sideSections = computed(() => {
 const formEditable = computed(() => formTabs.value[0]?.sections[0].columns[0].fields.some(
   (field) => !field.read_only && !['HTML', 'Button', 'Heading', 'Image'].includes(field.fieldtype),
 ))
-const headerSave = computed(() => props.page.activity_tabs || (pageTabs.length && formEditable.value))
+const headerSave = computed(() => activityLayout || (pageTabs.length && formEditable.value))
 
 function onSideFieldChange() {
   if (!props.page.form_fields?.length || (pageTabs.length && !formEditable.value)) return saveFieldChange()
 }
 
 const tabs = shallowRef([])
-const rememberedTab = useRecordTab(props.page.doctype, props.docname, tabs, props.page.activity_tabs ? 'data' : '')
+const rememberedTab = useRecordTab(props.page.doctype, props.docname, tabs, activityLayout ? 'data' : '')
 // A page with declared tabs names its tab in the address hash. A tab switch replaces the
 // hash and keeps the query, so Back leaves the page and a reload returns to the tab.
 const activeTab = pageTabs.length
@@ -413,7 +415,7 @@ watch(
     if (!name) return
     sections.fetch()
     const linked = linkedTabs(props.page.doctype, name)
-    const activity = props.page.activity_tabs ? activityTabs() : []
+    const activity = pageActivityTabs(props.page)
     const declared = pageTabs.map((tab) => ({
       value: tab.value,
       label: __(tab.label),
