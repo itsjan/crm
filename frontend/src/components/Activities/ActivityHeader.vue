@@ -25,7 +25,7 @@
       variant="solid"
       :options="callActions"
     />
-    <!-- fund: data-walkthrough on New Note (frontend/src/extensions/walkthroughs.js) -->
+    <!-- fund: data-walkthrough on New Note and New Task (frontend/src/extensions/walkthroughs.js) -->
     <Button
       v-else-if="title == 'Notes'"
       data-walkthrough="new-note"
@@ -36,6 +36,7 @@
     />
     <Button
       v-else-if="title == 'Tasks'"
+      data-walkthrough="new-task"
       variant="solid"
       :label="__('New Task')"
       iconLeft="lucide-plus"
