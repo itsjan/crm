@@ -116,6 +116,7 @@ import { useStorage, useWindowSize } from '@vueuse/core'
 import { useTelemetry } from '@framework/ui/telemetry'
 import { call, createResource, toast } from 'frappe-ui'
 import { ref, watch, computed } from 'vue'
+import { getRegisteredPage } from '@/extensions/pages' // fund: the subject of a registered page
 
 const props = defineProps({
   doctype: { type: String, default: 'CRM Lead' },
@@ -207,6 +208,9 @@ const subject = computed(() => {
     prefix = doc.value.lead_name
   } else if (doc.value?.organization) {
     prefix = doc.value.organization
+  } else if (getRegisteredPage(props.doctype)?.title_field) {
+    // fund: a page registered by an app starts the subject from its title field
+    prefix = doc.value[getRegisteredPage(props.doctype).title_field] || ''
   }
   return `${prefix} (#${doc.value.name})`
 })
