@@ -87,10 +87,12 @@ import WhatsAppIcon from '@/components/Icons/WhatsAppIcon.vue'
 import { globalStore } from '@/stores/global'
 import { callEnabled } from '@/composables/telephony'
 import { Dropdown } from 'frappe-ui'
+import { offersAction } from '@/extensions/activityActions' // fund: the New menu follows the tabs
 import { computed, h } from 'vue'
 
 const props = defineProps({
   hasWhatsAppTab: Boolean,
+  tabs: { type: Array, default: null }, // fund: values of the tabs the page shows
   title: { type: String, default: '' },
   doc: { type: Object, default: () => ({}) },
   modalRef: { type: Object, default: () => ({}) },
@@ -111,37 +113,44 @@ const defaultActions = computed(() => {
     {
       icon: h(Email2Icon, { class: 'h-4 w-4' }),
       label: __('Email'),
+      tab: 'emails', // fund
       onClick: () => emailBox.value.openEmailBox(),
     },
     {
       icon: h(CommentIcon, { class: 'h-4 w-4' }),
       label: __('Comment'),
+      tab: 'comments', // fund
       onClick: () => emailBox.value.openCommentBox(),
     },
     {
       icon: h(PhoneIcon, { class: 'h-4 w-4' }),
       label: __('Log a Call'),
+      tab: 'calls', // fund
       onClick: () => props.modalRef.createCallLog(),
     },
     {
       icon: h(PhoneIcon, { class: 'h-4 w-4' }),
       label: __('Make a Call'),
+      tab: 'calls', // fund
       onClick: () => makeCall(props.doc.mobile_no),
       condition: () => callEnabled.value && props.doc?.mobile_no,
     },
     {
       icon: h(NoteIcon, { class: 'h-4 w-4' }),
       label: __('Note'),
+      tab: 'notes', // fund
       onClick: () => props.modalRef.showNote(),
     },
     {
       icon: h(TaskIcon, { class: 'h-4 w-4' }),
       label: __('Task'),
+      tab: 'tasks', // fund
       onClick: () => props.modalRef.showTask(),
     },
     {
       icon: h(AttachmentIcon, { class: 'h-4 w-4' }),
       label: __('Upload Attachment'),
+      tab: 'attachments', // fund
       onClick: () => (showFilesUploader.value = true),
     },
     {
@@ -151,9 +160,8 @@ const defaultActions = computed(() => {
       condition: () => props.hasWhatsAppTab,
     },
   ]
-  return actions.filter((action) =>
-    action.condition ? action.condition() : true,
-  )
+  // fund: an action is offered only when the page shows its tab (extensions/activityActions.js)
+  return actions.filter((action) => offersAction(action, props.tabs))
 })
 
 const callActions = computed(() => {

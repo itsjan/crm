@@ -1,4 +1,5 @@
 <template>
+  <!-- fund: the New menu follows the tabs (:tabs) -->
   <ActivityHeader
     v-model="activeTab"
     v-model:showWhatsappTemplates="showWhatsappTemplates"
@@ -6,6 +7,7 @@
     v-model:emailBox="emailBox"
     :title="title"
     :hasWhatsAppTab="tabs.some(tab => tab.value === 'whatsapp')"
+    :tabs="tabs.map((tab) => tab.value)"
     :doc="doc"
     :whatsappBox="whatsappBox"
     :modalRef="modalRef"
