@@ -118,6 +118,7 @@ def add_task_to_call_log(call_sid: str, task: dict):
 		).insert(ignore_permissions=True)
 	else:
 		_task = frappe.get_doc("CRM Task", task.get("name"))
+		_task.check_permission("write")  # fund: the task is saved past its own permission check
 		_task.update(
 			{
 				"title": task.get("title"),
