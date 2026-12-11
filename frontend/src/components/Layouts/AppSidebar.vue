@@ -141,6 +141,7 @@
               <BrushCleaningIcon class="size-4" />
             </template>
           </SidebarItem>
+          <WalkthroughsSidebarItem /><!-- fund -->
           <SidebarItem
             v-if="isOnboardingStepsCompleted"
             :label="__('Help')"
@@ -231,6 +232,7 @@ import { call, Sidebar, SidebarItem, SidebarLabel, Tooltip } from 'frappe-ui'
 import { SignupBanner } from '@framework/ui/components/SignupBanner'
 import { TrialBanner } from '@framework/ui/components/TrialBanner'
 import TrialCard from '@/components/Layouts/TrialCard.vue'
+import WalkthroughsSidebarItem from '@/extensions/WalkthroughsSidebarItem.vue' // fund
 import { isCloudSettingsAvailable } from '@/composables/cloudSettings'
 import {
   HelpModal,

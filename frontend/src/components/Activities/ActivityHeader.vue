@@ -27,6 +27,7 @@
     />
     <Button
       v-else-if="title == 'Notes'"
+      data-walkthrough="new-note"
       variant="solid"
       :label="__('New Note')"
       iconLeft="lucide-plus"

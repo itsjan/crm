@@ -40,7 +40,7 @@
         :disabled="!isLeadConversionDisabled"
         :text="__('Cannot convert a lost lead to deal')"
       >
-        <div class="inline-flex">
+        <div class="inline-flex" data-walkthrough="convert-to-deal"><!-- fund -->
           <Button
             :label="__('Convert to Deal')"
             variant="solid"

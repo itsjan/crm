@@ -93,6 +93,8 @@ def get_boot():
 			"linked_tabs": frappe.get_hooks("crm_linked_tabs"),
 			"responsive_record_tabs": cint(frappe.conf.get("crm_responsive_record_tabs")),
 			"pages": frappe.get_hooks("crm_pages"),
+			# fund: walkthroughs that installed apps register (frontend/src/extensions/walkthroughs.js)
+			"walkthroughs": [w for m in frappe.get_hooks("crm_walkthroughs") for w in frappe.get_attr(m)()],
 		}
 	)
 

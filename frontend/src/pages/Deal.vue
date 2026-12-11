@@ -57,6 +57,7 @@
         >
           {{ tab.count }}
         </Badge>
+        <span v-if="tab.value === 'notes'" data-walkthrough="notes-tab" /><!-- fund -->
       </template>
       <template #tab-panel="{ tab }">
         <LinkedTab v-if="tab.linked" :tab="tab" />
