@@ -240,7 +240,7 @@ import RecordViewBreadcrumbs from './RecordViewBreadcrumbs.vue'
 import Activities from '@/components/Activities/Activities.vue'
 import { activityLayout as hasActivityLayout, pageActivityTabs } from './pageActivityTabs'
 import { useRecordTab } from '@/extensions/useRecordTab'
-import { chooseRecordTab } from './chooseRecordTab'
+import { chooseRecordTab, hashNamesTab } from './chooseRecordTab'
 import { linkedTabs } from './linkedTabs'
 import { getParentPage, getRecordRoute } from './pages'
 
@@ -380,8 +380,9 @@ function onSideFieldChange() {
 
 const tabs = shallowRef([])
 const rememberedTab = useRecordTab(props.page.doctype, props.docname, tabs, activityLayout ? 'data' : '')
-// A page with declared tabs names its tab in the address hash. A tab switch replaces the
-// hash and keeps the query, so Back leaves the page and a reload returns to the tab.
+// A page with declared tabs names its tab in the address hash, as `<tab>` or `<tab>/<anchor>`.
+// A tab switch replaces the hash and keeps the query, so Back leaves the page and a reload
+// returns to the tab.
 const activeTab = pageTabs.length
   ? computed({
       get: () => chooseRecordTab(tabs.value.map((tab) => tab.value), {
@@ -403,7 +404,7 @@ if (pageTabs.length) {
       // While the page is being left the route is already the next page's.
       if (!value || route.name !== props.page.doctype || route.params.docname !== props.docname) return
       rememberedTab.value = value
-      if (route.hash !== '#' + value) router.replace({ query: route.query, hash: '#' + value })
+      if (!hashNamesTab(route.hash, value)) router.replace({ query: route.query, hash: '#' + value })
     },
     { immediate: true },
   )

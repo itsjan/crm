@@ -1,4 +1,4 @@
-import { chooseRecordTab } from '@/extensions/chooseRecordTab'
+import { chooseRecordTab, hashNamesTab } from '@/extensions/chooseRecordTab'
 
 const tabs = ['items', 'summary']
 const collectionTab = 'items'
@@ -45,5 +45,30 @@ describe('chooseRecordTab', () => {
 
   it('chooses nothing before the tabs are known', () => {
     expect(chooseRecordTab([], { hash: '#items', remembered: 'items' })).toBe('')
+  })
+
+  it('opens the tab of a <tab>/<anchor> hash', () => {
+    const page = ['answers', 'activity', 'tasks', 'notes']
+    expect(chooseRecordTab(page, { hash: '#notes/x', remembered: 'tasks' })).toBe('notes')
+    expect(chooseRecordTab(page, { hash: '#tasks', remembered: 'notes' })).toBe('tasks')
+    expect(chooseRecordTab(page, { hash: '#calls/x', remembered: 'tasks' })).toBe('tasks')
+  })
+})
+
+describe('hashNamesTab', () => {
+  it('keeps a hash whose first part is the selected tab, with or without an anchor', () => {
+    expect(hashNamesTab('#notes/x', 'notes')).toBe(true)
+    expect(hashNamesTab('#notes', 'notes')).toBe(true)
+  })
+
+  it('rewrites a hash that names another tab, a row alone or nothing', () => {
+    expect(hashNamesTab('#notes/x', 'tasks')).toBe(false)
+    expect(hashNamesTab('#x', 'notes')).toBe(false)
+    expect(hashNamesTab('', 'answers')).toBe(false)
+    expect(hashNamesTab('#answers-x', 'answers')).toBe(false)
+  })
+
+  it('names no tab before one is selected', () => {
+    expect(hashNamesTab('', '')).toBe(false)
   })
 })
