@@ -6,6 +6,7 @@ describe('highlightRow', () => {
     const card = document.createElement('div')
     card.style.borderRadius = '10px'
     row.appendChild(card)
+    document.body.appendChild(row)
     row.animate = vi.fn()
     highlightRow(row)
     const [frames, options] = row.animate.mock.calls[0]
@@ -13,6 +14,7 @@ describe('highlightRow', () => {
     expect(frames.at(-1).boxShadow).toBe('0 0 0 2px transparent')
     expect(options.duration).toBeGreaterThan(1000)
     expect(row.getAttribute('style')).toBe(null)
+    row.remove()
   })
 
   it('does nothing without a row or where animations are not supported', () => {
