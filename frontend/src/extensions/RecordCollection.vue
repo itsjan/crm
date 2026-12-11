@@ -99,6 +99,8 @@ import {
 } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import Link from '@/components/Controls/Link.vue'
+import TextEditorControl from '@/components/Controls/TextEditorControl.vue'
+import { markdownToolbar } from '@/components/editor/config'
 import ErrorPage from '@/components/ErrorPage.vue'
 import KanbanView from '@/components/Kanban/KanbanView.vue'
 import ViewControls from '@/components/ViewControls.vue'
@@ -161,11 +163,17 @@ const options = computed(() => ({
   inactive: !props.active,
 }))
 
-// The CRM's link field for an editor that draws its own form: `mountLink(element, props)` draws
-// it into the element, and again with new props (the chosen value) when called again.
+// The CRM's controls for an editor that draws its own form: `mountControl(kind, element,
+// props)` draws the control into the element, and again with new props when called again.
+// `link` is the link field; `markdown` the text editor with the toolbar of a Markdown text.
+const controls = {
+  link: [Link, {}],
+  markdown: [TextEditorControl, { toolbar: markdownToolbar }],
+}
 const { appContext } = getCurrentInstance()
-function mountLink(element, linkProps) {
-  const node = h(Link, linkProps)
+function mountControl(kind, element, controlProps) {
+  const [component, defaults] = controls[kind]
+  const node = h(component, { ...defaults, ...controlProps })
   node.appContext = appContext
   render(node, element)
 }
@@ -181,7 +189,7 @@ async function initialize() {
         tree.value = model
       },
       undefined,
-      mountLink,
+      mountControl,
     )
     quickFilters.value = editor.value.quickFilters
     show()
