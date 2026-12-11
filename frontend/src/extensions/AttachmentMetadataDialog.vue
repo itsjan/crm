@@ -1,6 +1,7 @@
 <template>
-  <Dialog :open="true" size="xl" bare :dismissible="!saving" @update:open="close">
-    <div class="flex max-h-[85dvh] flex-col">
+  <!-- An edit form: closed by its buttons or Escape only, not by a click beside it. -->
+  <Dialog :open="true" size="xl" bare :dismissible="false" @update:open="close">
+    <div class="flex max-h-[85dvh] flex-col" @keydown.esc="close">
       <header class="shrink-0 select-none border-b px-5 py-3">
         <Dialog.Title as-child>
           <h2 class="truncate text-xl-semibold" :title="row.title">{{ row.title }}</h2>
@@ -13,7 +14,7 @@
             @click="load(card)" />
         </div>
         <p v-else-if="loading" role="status">{{ __('Loading...') }}</p>
-        <form v-else-if="fields.length" :id="formId" class="grid gap-4 sm:grid-cols-2" @submit.prevent="save">
+        <form v-else-if="fields.length" :id="formId" class="grid gap-4 sm:grid-cols-2" @submit.prevent>
           <template v-for="field in fields" :key="field.fieldname">
             <Link v-if="field.fieldtype === 'Link'" v-model="draft[field.fieldname]"
               :doctype="field.options" :label="field.label" :disabled="field.read_only || saving" />
@@ -31,8 +32,8 @@
       </div>
       <footer class="flex shrink-0 justify-end gap-2 border-t px-5 py-3">
         <Button :label="__('Cancel editing')" :disabled="saving" @click="close" />
-        <Button v-if="editable" type="submit" :form="formId" variant="solid"
-          :label="__('Save')" :loading="saving" />
+        <!-- Not a submit button: the trigger of a link field is one, and it would save and close the form. -->
+        <Button v-if="editable" variant="solid" :label="__('Save')" :loading="saving" @click="save" />
       </footer>
     </div>
   </Dialog>
@@ -94,7 +95,7 @@ function close() {
 }
 
 async function save() {
-  if (!editable.value || saving.value) return
+  if (!editable.value || saving.value || !document.getElementById(formId).reportValidity()) return
   saving.value = true
   error.value = ''
   const values = Object.fromEntries(fields.value
