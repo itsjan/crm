@@ -36,11 +36,13 @@
         v-if="notifications.data?.length"
         class="divide-y divide-outline-elevation-2 overflow-auto text-base"
       >
+        <!-- fund: a task notification that is not a Deal's opens the page of the task's record (extensions/taskRecords.js) -->
         <RouterLink
           v-for="n in notifications.data"
           :key="n.comment"
           :to="getRoute(n)"
           class="flex cursor-pointer items-start gap-2.5 px-4 py-2.5 hover:bg-surface-gray-2"
+          @click.capture="openTaskNotification(n, $event)"
           @click="markAsRead(n.comment || n.notification_type_doc)"
         >
           <div class="mt-1 flex items-center gap-2.5">
@@ -95,6 +97,7 @@ import {
   notificationsStore,
 } from '@/stores/notifications'
 import { globalStore } from '@/stores/global'
+import { openTaskNotification } from '@/extensions/taskRecords' // fund: the page of a task's record
 import { timeAgo, sanitizeHTML } from '@/utils'
 import { onClickOutside } from '@vueuse/core'
 import { useTelemetry } from '@framework/ui/telemetry'
