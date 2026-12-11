@@ -1,5 +1,5 @@
 <template>
-  <!-- fund: the New menu follows the tabs (:tabs) -->
+  <!-- fund: the New menu follows the tabs a page selects (:tabs) -->
   <ActivityHeader
     v-model="activeTab"
     v-model:showWhatsappTemplates="showWhatsappTemplates"
@@ -7,7 +7,7 @@
     v-model:emailBox="emailBox"
     :title="title"
     :hasWhatsAppTab="tabs.some(tab => tab.value === 'whatsapp')"
-    :tabs="tabs.map((tab) => tab.value)"
+    :tabs="actionTabs"
     :doc="doc"
     :whatsappBox="whatsappBox"
     :modalRef="modalRef"
@@ -597,6 +597,7 @@ const props = defineProps({
   doctype: { type: String, default: 'CRM Lead' },
   docname: { type: String, default: '' },
   tabs: { type: Array, default: () => [] },
+  actionTabs: { type: Array, default: null }, // fund: tab values that limit the New menu
 })
 
 const emit = defineEmits(['beforeSave', 'afterSave'])

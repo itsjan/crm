@@ -1,4 +1,4 @@
-import { activityLayout, pageActivityTabs } from '@/extensions/pageActivityTabs'
+import { activityLayout, newMenuTabs, pageActivityTabs } from '@/extensions/pageActivityTabs'
 
 const values = (page) => pageActivityTabs(page).map((tab) => tab.value)
 
@@ -24,7 +24,7 @@ describe('pageActivityTabs', () => {
   })
 
   it('adds no tab for an unknown value or one named twice', () => {
-    expect(values({ activity_tabs: ['activity', 'whatsapp', 'answers', 'activity', 'tasks'] })).toEqual([
+    expect(values({ activity_tabs: ['activity', 'whatsapp', 'items', 'activity', 'tasks'] })).toEqual([
       'activity', 'tasks',
     ])
     expect(values({ activity_tabs: [] })).toEqual([])
@@ -39,10 +39,28 @@ describe('activityLayout', () => {
   })
 
   it('is not set on a page with declared tabs, nor without activity tabs', () => {
-    const tabs = [{ value: 'answers', label: 'Answers', content: 'record_views' }]
+    const tabs = [{ value: 'items', label: 'Items', content: 'record_views' }]
     expect(activityLayout({ activity_tabs: ['activity', 'notes'], tabs })).toBe(false)
     expect(activityLayout({ activity_tabs: true, tabs })).toBe(false)
     expect(activityLayout({ tabs })).toBe(false)
     expect(activityLayout({})).toBe(false)
+  })
+
+  it('is not set by an empty list, which selects no tab', () => {
+    expect(activityLayout({ activity_tabs: [] })).toBe(false)
+  })
+})
+
+describe('newMenuTabs', () => {
+  const shown = ['items', 'activity', 'tasks', 'notes']
+
+  it('limits the New menu to the tabs of a page that selects its activity tabs', () => {
+    expect(newMenuTabs({ activity_tabs: ['activity', 'tasks', 'notes'] }, shown)).toEqual(shown)
+  })
+
+  it('leaves the menu to the CRM on a page with every activity tab and on Lead and Deal pages', () => {
+    // A phone's Deal page hides Calls without telephony, and still offers Log a Call.
+    expect(newMenuTabs({ activity_tabs: true }, shown)).toBe(null)
+    expect(newMenuTabs({}, ['activity', 'emails', 'comments', 'tasks', 'notes'])).toBe(null)
   })
 })

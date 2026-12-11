@@ -17,5 +17,13 @@ export function pageActivityTabs(page) {
 // The activity layout: the details panel on the right with its toggle, the header Save
 // and Data as the default tab. A page with declared `tabs` keeps its own layout.
 export function activityLayout(page) {
-  return Boolean(page.activity_tabs) && !page.tabs?.length
+  const value = page.activity_tabs
+  return (Array.isArray(value) ? value.length > 0 : Boolean(value)) && !page.tabs?.length
+}
+
+// The tab values that limit the New menu of the activity tabs: only a page that selects its
+// activity tabs with a list limits it. Lead and Deal pages, and `activity_tabs: true`, give
+// null, so the CRM's own menu (with its own conditions, e.g. the Calls tab on a phone) stays.
+export function newMenuTabs(page, tabValues) {
+  return Array.isArray(page.activity_tabs) ? tabValues : null
 }

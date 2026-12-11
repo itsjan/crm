@@ -186,6 +186,7 @@
               :doctype="page.doctype"
               :docname="docname"
               :tabs="tabs"
+              :action-tabs="actionTabs"
             />
           </template>
         </component>
@@ -238,7 +239,7 @@ import AttachmentRecords from './AttachmentRecords.vue'
 import ResponsiveRecordTabs from './ResponsiveRecordTabs.vue'
 import RecordViewBreadcrumbs from './RecordViewBreadcrumbs.vue'
 import Activities from '@/components/Activities/Activities.vue'
-import { activityLayout as hasActivityLayout, pageActivityTabs } from './pageActivityTabs'
+import { activityLayout as hasActivityLayout, newMenuTabs, pageActivityTabs } from './pageActivityTabs'
 import { useRecordTab } from '@/extensions/useRecordTab'
 import { chooseRecordTab, hashNamesTab } from './chooseRecordTab'
 import { linkedTabs } from './linkedTabs'
@@ -394,6 +395,7 @@ const activeTab = pageTabs.length
       set: (value) => router.replace({ query: route.query, hash: '#' + value }),
     })
   : rememberedTab
+const actionTabs = computed(() => newMenuTabs(props.page, tabs.value.map((tab) => tab.value)))
 const activeLinkedTab = computed(() => tabs.value.find((tab) => tab.value === activeTab.value))
 const collectionShown = computed(() => !collectionTab || activeTab.value === collectionTab)
 
