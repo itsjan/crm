@@ -344,7 +344,8 @@
                 >
                   {{ __(activity.data.field_label) }}
                 </span>
-                <span v-if="activity.value">{{ __(activity.value) }}</span>
+                <!-- fund: the connecting word takes the sentence's kind (added, removed, changed) as its context -->
+                <span v-if="activity.value">{{ __(activity.value, null, activity.type) }}</span>
                 <span
                   v-if="activity.data?.old_value"
                   class="max-w-xs font-medium text-ink-gray-8"
