@@ -179,7 +179,7 @@
             <section v-else-if="tab.content || tab.value === 'data'" class="record-data min-w-0 px-4 py-5 sm:px-6">
               <FieldLayout
                 v-if="formTabs.length"
-                :tabs="formTabs"
+                :tabs="tabFields(tab)"
                 :data="document.doc"
                 :doctype="page.doctype"
                 :docname="docname"
@@ -268,6 +268,8 @@ const collection = ref(null)
 //   ]
 //
 // `content` names what the tab shows: the page's record collection or its form fields.
+// A form fields tab may name the `fields` it shows, a part of the page's `form_fields`;
+// without `fields` it shows them all.
 const pageTabs = props.page.tabs || []
 const collectionTab = pageTabs.find((tab) => tab.content === 'record_views')?.value
 // `activity_tabs` without declared tabs also sets the layout; with them it adds tabs only.
@@ -364,6 +366,14 @@ const formTabs = computed(() => {
   return [{ name: 'record', sections: [{ name: 'details', columns: [{ fields }] }] }]
 })
 
+function tabFields(tab) {
+  if (!tab.fields) return formTabs.value
+  const fields = formTabs.value[0].sections[0].columns[0].fields.filter(
+    (field) => tab.fields.includes(field.fieldname),
+  )
+  return [{ name: 'record', sections: [{ name: 'details', columns: [{ fields }] }] }]
+}
+
 const sideSections = computed(() => {
   if (!props.page.form_fields?.length) return sections.data
   return sections.data?.map((section) => ({
@@ -433,6 +443,7 @@ watch(
       label: __(tab.label),
       iconLeft: spriteIcon(tab.icon),
       content: tab.content,
+      fields: tab.fields,
       keepMounted: tab.value === collectionTab,
     }))
     tabs.value = [...declared, ...activity.filter(tab => !linked.some(item => item.value === tab.value)), ...linked]
