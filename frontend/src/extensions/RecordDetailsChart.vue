@@ -97,6 +97,9 @@
               />
               <span class="min-w-0 flex-1">{{ item.label }}</span>
               <span class="tabular-nums">{{ item.value }}</span>
+              <span class="w-10 text-right tabular-nums text-ink-gray-5">
+                {{ chart.total ? Math.round((100 * item.value) / chart.total) : 0 }} %
+              </span>
             </li>
           </ul>
           <!-- The editor's own actions, e.g. a refresh of what the chart counts. -->
