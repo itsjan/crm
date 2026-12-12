@@ -32,12 +32,30 @@
       @update="move"
       @loadMore="controls.loadMoreKanban"
     >
+      <!-- The editor may give a card its symbols and its context (cardInfo). -->
       <template #title="{ fields, titleField }">
-        <div>
-          {{
-            editor.cellLabel?.(fields.name, titleField, fields[titleField]) ??
-            fields[titleField]
-          }}
+        <div class="min-w-0">
+          <div
+            v-if="editor.cardInfo?.(fields.name)?.context"
+            class="mb-1 text-xs text-ink-gray-5"
+          >
+            {{ editor.cardInfo(fields.name).context }}
+          </div>
+          <div class="flex items-start gap-1.5">
+            <Icon
+              v-for="(symbol, index) in editor.cardInfo?.(fields.name)?.icons || []"
+              :key="index"
+              :icon="symbol.icon"
+              :title="symbol.label"
+              class="mt-0.5 size-4 shrink-0 text-ink-gray-6"
+            />
+            <span class="line-clamp-2">
+              {{
+                editor.cellLabel?.(fields.name, titleField, fields[titleField]) ??
+                fields[titleField]
+              }}
+            </span>
+          </div>
         </div>
       </template>
       <template #actions><span /></template>
@@ -102,6 +120,7 @@ import Link from '@/components/Controls/Link.vue'
 import TextEditorControl from '@/components/Controls/TextEditorControl.vue'
 import { markdownToolbar } from '@/components/editor/config'
 import ErrorPage from '@/components/ErrorPage.vue'
+import Icon from '@/components/Icon.vue'
 import KanbanView from '@/components/Kanban/KanbanView.vue'
 import ViewControls from '@/components/ViewControls.vue'
 import { useUnsavedChangesWarning } from '@/composables/useUnsavedChangesWarning'
