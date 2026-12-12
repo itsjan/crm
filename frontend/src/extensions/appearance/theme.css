@@ -246,6 +246,12 @@ html:root .font-sans { font-family: var(--crm-body-family); }
 :root:not([data-theme='dark']) .crm-record-aside .field {
   border-radius: 7px;
 }
+/* A field's value is cut where it is too wide, not below: a raised control keeps its shadow. */
+.field .form-control.truncate,
+.crm-record-aside .grid.overflow-hidden {
+  overflow-x: clip;
+  overflow-y: visible;
+}
 :root:not([data-theme='dark']) .crm-record-aside .field:focus-within {
   background-color: var(--surface-gray-2);
 }

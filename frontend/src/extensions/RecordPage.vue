@@ -549,6 +549,8 @@ async function getParentBreadcrumbs(doc, page, seen, meta) {
 }
 .record-data :deep(.field:has(.grid-header)) {
   overflow-x: auto;
+  /* Scrolling sideways also clips below: room for the shadow of the table's add button. */
+  padding-bottom: 0.5rem;
 }
 .record-data :deep(.field:has(.grid-header) > .flex-col) {
   min-width: 42rem;
