@@ -519,3 +519,8 @@ html:root button[role='switch'][data-slot='control']:disabled { opacity: .5; }
 :root button.crm-field-action.bg-surface-gray-2:not(:disabled):hover {
   border-color: var(--ink-gray-7);
 }
+
+/* A text cell of a table keeps the height of its row: the full text is edited in the row's dialog. */
+.grid-row textarea {
+  resize: none;
+}
