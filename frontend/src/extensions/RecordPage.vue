@@ -46,6 +46,7 @@
         class="crm-record-aside flex shrink-0 flex-col border-b p-2 md:h-full md:w-12 md:border-b-0"
         :class="activityLayout ? 'md:order-last md:border-l' : 'md:border-r'"
       >
+        <RecordDetailsChart v-if="collection?.chart" :config="collection.chart" compact />
         <SidebarItem
           id="record-details-expand"
           class="md:mt-auto"
