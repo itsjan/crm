@@ -16,7 +16,13 @@
         >
           <div class="flex gap-2 items-center group justify-between">
             <div class="flex items-center text-base">
-              <IndicatorIcon v-if="options.fixedColumns" class="mx-1" :class="parseColor(column.column.color)" />
+              <!-- fund: a fixed column may take its colour from the page (options.columnColor) -->
+              <span
+                v-if="options.fixedColumns && options.columnColor?.(column.column.name)"
+                class="mx-2 size-2 shrink-0 rounded-full"
+                :style="columnDot(column.column.name)"
+              />
+              <IndicatorIcon v-else-if="options.fixedColumns" class="mx-1" :class="parseColor(column.column.color)" />
               <Popover v-else bare>
                 <template #trigger>
                   <Button
@@ -244,6 +250,16 @@ const deletedColumns = computed(() => {
       return { label: col.name, value: col.name }
     })
 })
+
+// fund: the dot of a column whose colour the page names as CSS custom properties,
+// `{ color, border }`; the border is an edge for a colour close to the surface.
+function columnDot(name) {
+  const { color, border } = props.options.columnColor(name)
+  return {
+    background: `var(${color})`,
+    boxShadow: border ? `inset 0 0 0 1.5px var(${border})` : undefined,
+  }
+}
 
 function allowMove(event) {
   const target = event.to.dataset.column

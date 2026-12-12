@@ -28,6 +28,7 @@
         fixedColumns: !!config.column_field,
         onClick: (row) => editor.open(row.name),
         allowMove: (name, to) => !!editor.moveAction(name, to),
+        columnColor: editor.columnColor?.bind(editor),
       }"
       @update="move"
       @loadMore="controls.loadMoreKanban"
