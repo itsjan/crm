@@ -68,6 +68,15 @@
               <span class="tabular-nums">{{ item.value }}</span>
             </li>
           </ul>
+          <!-- The editor's own actions, e.g. a refresh of what the chart counts. -->
+          <div v-if="config.actions?.length" class="mb-1 mt-3 flex flex-wrap gap-2">
+            <Button
+              v-for="action in config.actions"
+              :key="action.label"
+              :label="action.label"
+              @click="action.onClick"
+            />
+          </div>
         </div>
       </Section>
     </div>
@@ -76,6 +85,7 @@
 
 <script setup>
 import { useMutationObserver } from '@vueuse/core'
+import { Button } from 'frappe-ui'
 import { DonutChart } from 'frappe-ui/charts'
 import { computed, ref } from 'vue'
 import Section from '@/components/CollapsibleSection.vue'
