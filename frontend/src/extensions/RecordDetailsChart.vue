@@ -30,6 +30,9 @@
         :style="{ backgroundColor: item.color, borderColor: item.border || undefined }"
       />
       {{ item.value }}
+      <span class="text-[10px] leading-3 text-ink-gray-5">
+        {{ chart.total ? Math.round((100 * item.value) / chart.total) : 0 }}%
+      </span>
     </span>
   </div>
   <div v-else class="record-details-chart border-b">
