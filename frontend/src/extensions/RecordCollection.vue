@@ -60,7 +60,13 @@
       </template>
       <template #actions><span /></template>
       <template #fields="{ fields, fieldName }">
-        <span>{{ translatedField(fields, fieldName) }}</span>
+        <span class="line-clamp-3">{{
+          editor.cellLabel?.(
+            fields.name,
+            fieldName,
+            translatedField(fields, fieldName),
+          ) ?? translatedField(fields, fieldName)
+        }}</span>
       </template>
     </KanbanView>
     <RecordListView
