@@ -1010,6 +1010,16 @@ const quickFilterList = computed(() => {
     filter['value'] = filter.fieldtype == 'Check' ? false : ''
     if (params?.filters?.[filter.fieldname]) {
       let value = params.filters[filter.fieldname]
+      // fund: a filter that an option carries shows as that option.
+      const own =
+        Array.isArray(filter.options) &&
+        filter.options.find(
+          (o) => o.filter && JSON.stringify(o.filter) === JSON.stringify(value),
+        )
+      if (own) {
+        filter['value'] = own.value
+        return
+      }
       if (Array.isArray(value)) {
         if (
           (['Check', 'Select', 'Link', 'Date', 'Datetime'].includes(
@@ -1212,7 +1222,9 @@ function applyQuickFilter(filter, value) {
     if (
       ['Check', 'Select', 'Link', 'Date', 'Datetime'].includes(filter.fieldtype)
     ) {
-      filters[field] = value
+      // fund: a Select option may carry its own filter, e.g. ['in', [...]].
+      filters[field] =
+        filter.options?.find?.((o) => o.value === value)?.filter || value
     } else {
       filters[field] = ['LIKE', `%${value}%`]
     }
