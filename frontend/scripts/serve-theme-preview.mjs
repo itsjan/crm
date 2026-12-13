@@ -71,7 +71,7 @@ const server = createServer((req, res) => {
     reply.on('data', chunk => chunks.push(chunk))
     reply.on('end', () => {
       const html = Buffer.concat(chunks).toString('utf8')
-        .replace(viteTags, tag => isEntry(tag) ? '' : tag)
+        .replace(viteTags, tag => isEntry(tag) || tag.includes('/registerSW.js') ? '' : tag)
         .replace('</head>', () => tags.join('\n') + '</head>')
       const headers = { ...reply.headers, 'cache-control': 'no-store' }
       for (const key of ['content-length', 'transfer-encoding', 'etag']) delete headers[key]

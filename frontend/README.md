@@ -52,9 +52,9 @@ yarn vite build --mode theme-preview
 node scripts/serve-theme-preview.mjs --funding
 ```
 
-Open [Funding Cases](http://test.localhost:8012/crm/funding-cases) and use
-**Liquid Glass** in the header to compare surfaces on the same record.
-**Settings → Preferences → Surface style** saves the choice for the current
-browser and user. This preview uses the test site's permissions and records.
+Open [Funding Cases](http://test.localhost:8012/crm/funding-cases).
+Choose **My settings → Preferences → Surface style** to switch between Standard
+and Liquid Glass for the current browser and user. This preview uses the test
+site's permissions and records.
 For the [component gallery](http://demo.localhost:8011/crm/components),
 run `node scripts/serve-theme-preview.mjs` without arguments.
