@@ -27,6 +27,11 @@ export const navigationItems = [
   { label: 'Call Logs', icon: PhoneIcon, route: 'Call Logs' },
 ]
 
+// fund: gallery navigation for the local demo build only
+if (import.meta.env.MODE === 'theme-preview' && location.origin === 'http://demo.localhost:8011') {
+  navigationItems.push({ label: 'Komponenttikirjasto', icon: 'lucide-layers', route: 'Component Gallery' })
+}
+
 export function getNavigationItems({ mobile = false } = {}) {
   return [...navigationItems, ...getRegisteredNavigationItems()].filter(
     (item) => router.hasRoute(item.route) && (!mobile || !item.desktopOnly),

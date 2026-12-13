@@ -40,3 +40,21 @@ To change this, open `src/router.js` and change the base URL passed to `createWe
 - [Frappe UI](https://github.com/frappe/frappe-ui)
 - [TailwindCSS](https://tailwindcss.com/docs/utility-first)
 - [Vite](https://vitejs.dev/guide/)
+## Local appearance preview
+
+On the `194-theme-preview` branch, start the funding project's bench on port 8000.
+From this directory, prepare the gallery stories from the matching Frappe UI
+checkout, build the local bundle and start the funding preview.
+
+```sh
+node scripts/prepare-theme-examples.mjs /path/to/frappe-ui-v1.0.0-rc.2
+yarn vite build --mode theme-preview
+node scripts/serve-theme-preview.mjs --funding
+```
+
+Open [Funding Cases](http://test.localhost:8012/crm/funding-cases) and use
+**Liquid Glass** in the header to compare surfaces on the same record.
+**Settings → Preferences → Surface style** saves the choice for the current
+browser and user. This preview uses the test site's permissions and records.
+For the [component gallery](http://demo.localhost:8011/crm/components),
+run `node scripts/serve-theme-preview.mjs` without arguments.

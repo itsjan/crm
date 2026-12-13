@@ -779,6 +779,10 @@ function checkChange(value, df) {
 .sections .section .column {
   max-height: 300px;
 }
+/* fund: Leave the last action's shadow inside the scrollable column. */
+.column > .field:last-child:has(.crm-field-action) {
+  padding-block-end: 0.625rem;
+}
 .sections .section:last-of-type .column {
   max-height: none;
 }

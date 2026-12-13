@@ -32,8 +32,14 @@
           />
           <!-- fund: CRM appearance preferences -->
           <PalettePicker :labels="{
-            palette: __('Color palette'), accent: __('Accent color'),
-            backdrop: __('Background'), light: __('Light'), original: __('Original'),
+            surface: __('Surface style'), standard: __('Standard'),
+            tint: __('Glass tint'), clear: __('Clear'), frosted: __('Frosted'), search: __('Search'),
+            opaque: __('Your display settings use an opaque surface.'),
+            palette: __('Color palette'), studio: 'Studio', originals: __('Original themes'),
+            materials: __('Materials'), parks: __('National parks'), space: __('Space'),
+            underwater: __('Underwater'),
+            coast: __('Sea by day and night'), mijas: 'Mijas', orangeGrove: __('Orange grove illustration'),
+            backdrop: __('Background'), artwork: __('Background image'), light: __('Light'), original: __('Original'),
             folds: __('Folded paper'), seams: __('Gold seams'), tides: __('Indigo tides'), fuji: 'Fuji',
           }" />
           <BodyFontSelect :label="__('Body font')" />

@@ -1,3 +1,4 @@
+<!-- fund: honor the gallery layout lock -->
 <template>
   <Dialog v-model:open="show" :size="'4xl'" bare>
     <template #default>
@@ -12,7 +13,7 @@
           </div>
           <div class="flex items-center gap-1">
             <Button
-              v-if="isManager()"
+              v-if="!lockLayout && isManager()"
               :tooltip="__('Edit Fields Layout')"
               variant="ghost"
               class="w-7"
@@ -56,6 +57,7 @@ const props = defineProps({
   doctype: { type: String, default: '' },
   parentDoctype: { type: String, default: '' },
   parentFieldname: { type: String, default: '' },
+  lockLayout: Boolean,
 })
 
 const { isManager } = usersStore()

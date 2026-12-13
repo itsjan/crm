@@ -12200,3 +12200,108 @@ msgstr "⚠️ Yläkentälle {0} ei löytynyt tietoja"
 #, python-brace-format
 msgid "⚠️ No row found for idx: {0} in parent field: {1}"
 msgstr "⚠️ Yläkentän {1} indeksillä {0} ei löytynyt riviä"
+
+msgid "Blue"
+msgstr "Sininen"
+
+msgid "Purple"
+msgstr "Violetti"
+
+msgid "Pink"
+msgstr "Pinkki"
+
+msgid "Red"
+msgstr "Punainen"
+
+msgid "Orange"
+msgstr "Oranssi"
+
+msgid "Yellow"
+msgstr "Keltainen"
+
+msgid "Green"
+msgstr "Vihreä"
+
+msgid "Gray"
+msgstr "Harmaa"
+
+msgid "Original themes"
+msgstr "Alkuperäiset teemat"
+
+msgid "Materials"
+msgstr "Materiaalit"
+
+msgid "National parks"
+msgstr "Kansallispuistot"
+
+msgid "Space"
+msgstr "Avaruus"
+
+msgid "Underwater"
+msgstr "Pinnan alla"
+
+msgid "Sea by day and night"
+msgstr "Meri päivällä ja illalla"
+
+msgid "Orange grove illustration"
+msgstr "Appelsiinilehto (kuvitus)"
+
+msgid "Background"
+msgstr "Tausta"
+
+msgid "Original"
+msgstr "Alkuperäinen"
+
+msgid "Folded paper"
+msgstr "Taiteltu paperi"
+
+msgid "Paper"
+msgstr "Paperi"
+
+msgid "Cities"
+msgstr "Kaupungit"
+
+msgid "Textures"
+msgstr "Pinnat"
+
+msgid "Curve"
+msgstr "Kaari"
+
+msgid "Facet"
+msgstr "Särmä"
+
+msgid "Crane"
+msgstr "Kurki"
+
+msgid "Deer"
+msgstr "Peura"
+
+msgid "London"
+msgstr "Lontoo"
+
+msgid "Washi · Cherry blossom"
+msgstr "Washi · Kirsikankukka"
+
+msgid "Washi · Cornflower"
+msgstr "Washi · Ruiskukka"
+
+msgid "Dunes"
+msgstr "Dyynit"
+
+msgid "Bubble wrap · Small"
+msgstr "Kuplamuovi · Pienet"
+
+msgid "Bubble wrap · Large"
+msgstr "Kuplamuovi · Isot"
+
+msgid "Fluted glass"
+msgstr "Uritettu lasi"
+
+msgid "Contours"
+msgstr "Korkeuskäyrät"
+
+msgid "Water surface"
+msgstr "Vedenpinta"
+
+msgid "Brushed steel"
+msgstr "Harjattu teräs"

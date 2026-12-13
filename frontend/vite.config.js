@@ -2,12 +2,22 @@ import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import vueJsx from '@vitejs/plugin-vue-jsx'
 import path from 'path'
+import { existsSync } from 'node:fs'
 import { VitePWA } from 'vite-plugin-pwa'
 import frappeui from 'frappe-ui/vite'
 
 // https://vitejs.dev/config/
-export default defineConfig(() => {
+export default defineConfig(({ mode }) => {
+  // fund: keep the gallery outside the standard CRM build
+  if (mode === 'theme-preview') {
+    if (!existsSync(path.resolve(import.meta.dirname, '.theme-examples/Controls/Button.vue'))) {
+      throw new Error('Prepare the local gallery with node scripts/prepare-theme-examples.mjs <frappe-ui v1.0.0-rc.2 checkout>.')
+    }
+    process.env.CRM_THEME_STORIES = '1'
+  }
   const config = {
+    // frappe-ui sets its public asset base only in production mode.
+    ...(mode === 'theme-preview' && { base: '/assets/crm/frontend/' }),
     plugins: [
       vue(),
       vueJsx(),
@@ -139,9 +149,10 @@ export default defineConfig(() => {
       // its esbuild helper breaks Vite 8's dependency scan
       codeLanguages: false,
       buildConfig: {
-        indexHtmlPath: '../crm/www/crm.html',
+        ...(mode === 'theme-preview'
+          ? { outDir: 'dist', sourcemap: false }
+          : { indexHtmlPath: '../crm/www/crm.html', sourcemap: true }),
         emptyOutDir: true,
-        sourcemap: true,
       },
     }),
   )

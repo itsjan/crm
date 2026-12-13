@@ -5,3 +5,5 @@ dist-ssr
 *.local
 components.d.ts
 auto-imports.d.ts
+# Prepared from the matching Frappe UI tag for the local gallery build.
+.theme-examples/

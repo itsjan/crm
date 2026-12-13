@@ -10,11 +10,14 @@
       </Button>
     </div>
     <div id="app-header" class="min-w-0 flex-1" />
+    <SurfaceToggle />
   </div>
   <CallUI class="mr-3 mt-2" />
 </template>
 
 <script setup>
+// fund: surface control for the local preview
+import SurfaceToggle from '@/extensions/theme-preview/SurfaceToggle.vue'
 import MenuIcon from '@/components/Icons/MenuIcon.vue'
 import CallUI from '@/components/Telephony/CallUI.vue'
 import { mobileSidebarOpened as sidebarOpened } from '@/composables/settings'

@@ -143,6 +143,15 @@ const routes = [
   },
 ]
 
+// fund: Only this local preview gets the route, even if its build is copied elsewhere.
+if (import.meta.env.MODE === 'theme-preview' && location.origin === 'http://demo.localhost:8011') {
+  routes.push({
+    path: '/components',
+    name: 'Component Gallery',
+    component: () => import('@/extensions/theme-preview/Gallery.vue'),
+  })
+}
+
 const isMobileView = () => window.innerWidth < 768
 
 const handleMobileView = (componentName) => {

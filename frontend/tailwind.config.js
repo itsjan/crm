@@ -4,6 +4,8 @@ export default {
   presets: [frappeUIPreset],
   content: [
     './index.html',
+    // fund: include local gallery examples only in the preview
+    ...(process.env.CRM_THEME_STORIES ? ['./.theme-examples/**/*.vue'] : []),
     './src/**/*.{vue,js,ts,jsx,tsx}',
     ...frappeUIContent,
     // linked @framework/ui source (apps/frappe/ui/src) — scan so its utility and
