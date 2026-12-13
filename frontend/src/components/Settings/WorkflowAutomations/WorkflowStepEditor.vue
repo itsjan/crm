@@ -220,7 +220,12 @@ const stepTypeOptions = [
   { label: __('If / Else'), value: 'If' },
 ].map((option) => ({ ...option, ...stepTypeIcon(option.value) }))
 
-const waitUnits = ['Seconds', 'Minutes', 'Hours', 'Days']
+const waitUnits = [
+  { label: __('Seconds'), value: 'Seconds' },
+  { label: __('Minutes'), value: 'Minutes' },
+  { label: __('Hours'), value: 'Hours' },
+  { label: __('Days'), value: 'Days' },
+]
 const correlationPlaceholder = '{{ doc.message_id or doc.name }}'
 
 const step = computed(() => props.step)

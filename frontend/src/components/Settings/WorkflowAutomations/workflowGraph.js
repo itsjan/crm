@@ -112,7 +112,7 @@ function labelFor(node) {
 function waitLabel(node) {
   const { value, unit } = parseParams(node)
   return value
-    ? __('Wait {0} {1}', [value, unit || 'Minutes'])
+    ? __('Wait {0} {1}', [value, __(unit || 'Minutes')])
     : __('Pause the run')
 }
 

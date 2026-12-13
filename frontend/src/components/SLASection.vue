@@ -104,7 +104,7 @@ let slaSection = computed(() => {
         value: data.value.communication_status,
         type: 'Select',
         options: communicationStatuses.data?.map((status) => ({
-          label: status.name,
+          label: __(status.name),
           value: status.name,
           onClick: () => {
             capture('sla_status_change')

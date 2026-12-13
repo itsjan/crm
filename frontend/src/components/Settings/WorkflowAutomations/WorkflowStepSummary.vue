@@ -66,7 +66,10 @@ const kicker = computed(() => props.step.step_key || props.step.step_type)
 const headline = computed(() => {
   if (props.step.step_type === 'If') return __('Condition')
   if (props.step.step_type === 'Wait') {
-    return __('Wait {0} {1}', [params.value.value, params.value.unit])
+    return __('Wait {0} {1}', [
+      params.value.value,
+      __(params.value.unit || 'Minutes'),
+    ])
   }
   if (props.step.step_type === 'WaitForEvent') {
     return __('Wait for {0}', [params.value.event_name])
@@ -84,7 +87,7 @@ const detail = computed(() => {
   if (props.step.step_type === 'WaitForEvent') {
     return __('gives up after {0} {1}', [
       params.value.timeout_value,
-      params.value.timeout_unit,
+      __(params.value.timeout_unit || 'Days'),
     ])
   }
   const entries = Object.entries(params.value)
