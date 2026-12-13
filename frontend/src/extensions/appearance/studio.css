@@ -1,0 +1,109 @@
+/* Studio colors and wallpaper are two independent choices. */
+.crm-studio-backgrounds {
+  min-inline-size: 0;
+  margin-block: 16px 20px;
+}
+.crm-studio-backgrounds > legend { margin-bottom: 8px; }
+.crm-studio-backgrounds > [role='radiogroup'] {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.crm-studio-backgrounds .crm-palette-art {
+  aspect-ratio: 2.85;
+  min-height: 60px;
+  max-height: 122px;
+}
+.crm-studio-backgrounds .crm-palette-caption {
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+.crm-studio-backgrounds .crm-palette-check { flex-shrink: 0; }
+
+/* Neutral paper uses multiply. Texture maps use middle gray as the neutral
+   point so that fine fibers, ripples and highlights keep the selected hue. */
+:root[data-crm-studio-frame] {
+  --studio-paper: oklch(.935 calc(.035 * var(--crm-chroma)) var(--crm-hue));
+  --studio-grain: oklch(.848 calc(.046 * var(--crm-chroma)) var(--crm-hue));
+  --studio-figure: var(--studio-paper);
+  &[data-theme='dark'] {
+    --studio-paper: oklch(.44 calc(.061 * var(--crm-chroma)) var(--crm-hue));
+    --studio-grain: oklch(.349 calc(.047 * var(--crm-chroma)) var(--crm-hue));
+    /* Give the folded edges enough light to stand out on the dark paper. */
+    --studio-figure: oklch(.57 calc(.034 * var(--crm-chroma)) var(--crm-hue));
+    --studio-contrast: contrast(2.1);
+    & .crm-palette-studio > .crm-palette-art {
+      background-color: color-mix(in srgb, var(--palette-accent) 59%, #26222d);
+    }
+  }
+}
+:root[data-crm-studio-frame] .crm-glass-landscape,
+.crm-studio-backgrounds .crm-palette-art {
+  background-color: var(--studio-paper);
+  background-blend-mode: multiply;
+}
+:root[data-crm-studio-frame='city'] :is(.crm-glass-landscape, .crm-palette-studio > .crm-palette-art),
+.crm-studio-backgrounds [data-crm-studio-frame='city'] {
+  background-position: center 78%;
+}
+:root[data-crm-studio-frame='origami'] :is(.crm-glass-landscape, .crm-palette-studio > .crm-palette-art),
+.crm-studio-backgrounds [data-crm-studio-frame='origami'] {
+  background-position: right 63%;
+}
+:root[data-crm-studio-frame='texture'] .crm-glass-landscape,
+.crm-studio-backgrounds [data-crm-studio-frame='texture'] {
+  background-color: var(--studio-grain);
+  background-blend-mode: overlay;
+}
+:root[data-crm-studio-frame='texture'] .crm-palette-studio > .crm-palette-art {
+  background-blend-mode: overlay;
+}
+
+/* The shell owns the artwork. Keep the existing Glass and accessibility
+   layers in front of it, including the opaque reduced-transparency canvas. */
+:root[data-crm-studio-frame][data-crm-backdrop='artwork'] {
+  &[data-crm-surface='standard'] .crm-theme-main {
+    background: color-mix(in srgb, var(--surface-base) 43%, transparent);
+  }
+  &[data-crm-surface] .crm-theme-shell {
+    background: var(--studio-paper) var(--crm-artwork) right bottom / cover no-repeat;
+    background-blend-mode: multiply;
+  }
+  &[data-crm-studio-frame='texture'] .crm-theme-shell {
+    --studio-veil: color-mix(in srgb, var(--studio-grain) 36%, transparent);
+    background: linear-gradient(var(--studio-veil), var(--studio-veil)),
+      var(--studio-grain) var(--crm-artwork) center / cover no-repeat;
+    background-blend-mode: normal, overlay;
+  }
+  /* Keep the image filter on the artwork alone, behind both CRM panes. */
+  &:is([data-crm-studio-frame='origami'], [data-crm-studio-frame='city']) .crm-theme-shell {
+    isolation: isolate;
+    background-image: none;
+    &::before {
+      content: '';
+      position: fixed;
+      pointer-events: none;
+      z-index: -1;
+      inset: 0;
+      background: var(--studio-figure) var(--crm-artwork) center / contain no-repeat;
+      filter: var(--studio-contrast, none);
+      background-blend-mode: multiply;
+    }
+  }
+  &[data-crm-studio-frame='origami'] .crm-theme-shell::before {
+    inset: auto 0 0 auto;
+    width: min(100%, 112dvh);
+    aspect-ratio: 16 / 9;
+    mask-image: linear-gradient(to right, transparent, black 44%),
+      linear-gradient(to bottom, transparent, black 24%);
+    mask-composite: intersect;
+  }
+  &[data-crm-studio-frame='city'] .crm-theme-shell::before {
+    background-size: cover;
+    background-position: center bottom;
+  }
+}
+@media (prefers-contrast: more), (forced-colors: active) {
+  :root[data-crm-studio-frame][data-crm-backdrop='artwork'][data-crm-surface='standard'] .crm-theme-main {
+    background: var(--surface-base);
+  }
+}

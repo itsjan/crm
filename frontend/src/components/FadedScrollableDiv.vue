@@ -1,8 +1,11 @@
+<!-- fund: expose the scroll fade to themed controls -->
 <template>
   <component
     :is="props.as || 'div'"
     ref="scrollableDiv"
-    :style="`maskImage: ${maskStyle}`"
+    class="crm-faded-scroll"
+    :style="{ '--crm-scroll-fade': maskStyle }"
+    :data-faded="maskStyle !== 'none' || undefined"
     @scroll="updateMaskStyle"
   >
     <slot></slot>
@@ -40,7 +43,7 @@ function updateMaskStyle() {
     (side.value == 'right' && scrollWidth > clientWidth) ||
     (side.value == 'bottom' && scrollHeight > clientHeight)
   ) {
-    maskStyle.value = `linear-gradient(to ${side.value}, transparent, black ${props.maskLength}px, black calc(100% - ${props.maskLength}px), transparent);`
+    maskStyle.value = `linear-gradient(to ${side.value}, transparent, black ${props.maskLength}px, black calc(100% - ${props.maskLength}px), transparent)`
   }
 
   // faded on left or top
@@ -48,7 +51,7 @@ function updateMaskStyle() {
     (side.value == 'right' && scrollLeft - 20 > clientWidth) ||
     (side.value == 'bottom' && scrollTop + clientHeight >= scrollHeight)
   ) {
-    maskStyle.value = `linear-gradient(to ${side.value}, transparent, black ${props.maskLength}px, black 100%, transparent);`
+    maskStyle.value = `linear-gradient(to ${side.value}, transparent, black ${props.maskLength}px, black 100%, transparent)`
   }
 
   // faded on right or bottom
@@ -56,7 +59,7 @@ function updateMaskStyle() {
     (side.value == 'right' && scrollLeft == 0) ||
     (side.value == 'bottom' && scrollTop == 0)
   ) {
-    maskStyle.value = `linear-gradient(to ${side.value}, black calc(100% - ${props.maskLength}px), transparent 100%);`
+    maskStyle.value = `linear-gradient(to ${side.value}, black calc(100% - ${props.maskLength}px), transparent 100%)`
   }
 
   if (
@@ -70,6 +73,9 @@ function updateMaskStyle() {
 onMounted(() => setTimeout(() => updateMaskStyle(), 300))
 </script>
 <style scoped>
+.crm-faded-scroll {
+  mask-image: var(--crm-scroll-fade);
+}
 div {
   scrollbar-width: none;
   -ms-overflow-style: none;
