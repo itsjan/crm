@@ -30,6 +30,13 @@
             :logo="brand.logo || CRMLogo"
             :name="brand.name || 'CRM'"
           />
+          <!-- fund: CRM appearance preferences -->
+          <PalettePicker :labels="{
+            palette: __('Color palette'), accent: __('Accent color'),
+            backdrop: __('Background'), light: __('Light'), original: __('Original'),
+            folds: __('Folded paper'), seams: __('Gold seams'), tides: __('Indigo tides'), fuji: 'Fuji',
+          }" />
+          <BodyFontSelect :label="__('Body font')" />
         </div>
         <div class="flex items-center justify-between">
           <div class="flex gap-2 items-center h-7">
@@ -83,6 +90,8 @@
 </template>
 
 <script setup>
+import PalettePicker from '@/extensions/appearance/PalettePicker.vue'
+import BodyFontSelect from '@/extensions/appearance/BodyFontSelect.vue'
 import CRMLogo from '@/components/Icons/CRMLogo.vue'
 import ThemeSwitcher from '@/components/Settings/ThemeSwitcher.vue'
 import SettingsLayoutBase from '@/components/Layouts/SettingsLayoutBase.vue'

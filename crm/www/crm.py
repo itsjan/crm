@@ -105,6 +105,10 @@ def get_boot():
 			},
 			"state_options": get_state_options(),
 			"is_insights_installed": is_insights_installed(),
+			# fund: tabs of linked records that installed apps register (frontend/src/extensions)
+			"linked_tabs": frappe.get_hooks("crm_linked_tabs"),
+			"responsive_record_tabs": cint(frappe.conf.get("crm_responsive_record_tabs")),
+			"pages": frappe.get_hooks("crm_pages"),
 		}
 	)
 

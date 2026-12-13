@@ -1,7 +1,7 @@
 <template>
   <div class="relative flex h-full w-full justify-center">
     <div
-      class="absolute left-1/2 flex -translate-x-1/2 flex-col items-center gap-3"
+      class="crm-empty-state absolute left-1/2 flex -translate-x-1/2 flex-col items-center gap-3"
       :class="widthClass"
       :style="{ top: top }"
     >

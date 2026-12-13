@@ -218,6 +218,8 @@ import { useCrmOnboarding } from '@/composables/onboarding'
 import { Dialog, Dropdown, Avatar, Tooltip, call, toast } from 'frappe-ui'
 import { ref, computed, h, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import { taskRecordRoute, taskRecordLabel } from '@/extensions/taskRecords' // fund: the page of the call log's record
+import { getRegisteredPage } from '@/extensions/pages'
 
 const router = useRouter()
 
@@ -354,6 +356,21 @@ const detailFields = computed(() => {
         }
       },
       condition: () => data._lead || data._deal,
+    },
+    // fund: a call log of a record with a registered page opens that page
+    {
+      icon: Dealsicon,
+      name: 'reference_doc',
+      value: __(taskRecordLabel(data.reference_doctype)),
+      link: () =>
+        router.push(
+          taskRecordRoute(data.reference_doctype, data.reference_docname),
+        ),
+      condition: () =>
+        !data._lead &&
+        !data._deal &&
+        data.reference_docname &&
+        getRegisteredPage(data.reference_doctype),
     },
     {
       icon: CalendarIcon,

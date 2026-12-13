@@ -302,6 +302,7 @@
       v-else-if="field.fieldtype === 'Text Editor'"
       :value="data[field.fieldname]"
       :placeholder="getPlaceholder(field)"
+      :update-on-input="field.updateOnInput"
       :mentions="isNote"
       :bubbleMenu="isNote"
       :editorClass="isNote ? '!min-h-[16rem]' : ''"

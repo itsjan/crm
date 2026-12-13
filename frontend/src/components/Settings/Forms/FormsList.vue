@@ -172,10 +172,10 @@ const { capture } = useTelemetry()
 const isConfirmingDelete = ref(false)
 
 const targetOptions = [
-  { label: 'Lead', value: 'CRM Lead' },
-  { label: 'Deal', value: 'CRM Deal' },
+  { label: __('Lead'), value: 'CRM Lead' },
+  { label: __('Deal'), value: 'CRM Deal' },
 ]
-const docLabel = (dt) => targetOptions.find((o) => o.value === dt)?.label || dt
+const docLabel = (dt) => targetOptions.find((o) => o.value === dt)?.label || __(dt)
 
 const forms = createResource({
   url: 'crm.api.form.list_forms',

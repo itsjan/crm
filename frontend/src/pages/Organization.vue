@@ -20,6 +20,7 @@
       />
       <Button
         v-if="activeTab === 'deals'"
+        variant="solid"
         :label="__('New Deal')"
         iconLeft="lucide-plus"
         @click="showDealModal = true"
@@ -43,19 +44,28 @@
       >
         <template #target="{ togglePopover }">
           <Button
+            variant="solid"
             :label="__('Add Contact')"
             iconLeft="lucide-plus"
             @click="togglePopover()"
           />
         </template>
       </Link>
+      <!-- fund: tabs of linked records (extensions/linkedTabs.js) -->
+      <Button
+        v-if="activeLinkedTab"
+        variant="solid"
+        :label="__(activeLinkedTab.linked.add_label || 'Add')"
+        iconLeft="lucide-plus"
+        @click="activeLinkedTab.linked.add()"
+      />
     </template>
   </LayoutHeader>
-  <div v-if="organization.doc" ref="parentRef" class="flex h-full">
+  <div v-if="organization.doc" ref="parentRef" class="crm-record flex h-full">
     <Resizer
       v-if="organization.doc"
       :parent="$refs.parentRef"
-      class="flex h-full flex-col overflow-hidden border-r"
+      class="crm-record-aside flex h-full flex-col overflow-hidden border-r"
     >
       <div class="border-b">
         <FileUploader
@@ -157,7 +167,7 @@
       v-model="activeTab"
       as="div"
       :tabs="tabs"
-      class="flex flex-1 overflow-hidden flex-col [&_[role='tablist']]:gap-7.5 [&_[role='tablist']]:px-5 [&_[role='tablist']::-webkit-scrollbar]:h-0 [&_[role='tablist']]:min-h-[45px] [&>[role='tabpanel']:not([hidden])]:flex [&>[role='tabpanel']:not([hidden])]:grow [&>[data-slot=tab-list]]:overflow-x-auto [&_[data-slot=tab-indicator]]:translate-y-0 [&>[data-slot=tab-panel]]:min-h-0 [&>[data-slot=tab-panel]]:flex-col [&>[data-slot=tab-panel]]:overflow-auto"
+      class="crm-material-tabs flex flex-1 overflow-hidden flex-col [&_[role='tablist']]:gap-7.5 [&_[role='tablist']]:px-5 [&_[role='tablist']::-webkit-scrollbar]:h-0 [&_[role='tablist']]:min-h-[45px] [&>[role='tabpanel']:not([hidden])]:flex [&>[role='tabpanel']:not([hidden])]:grow [&>[data-slot=tab-list]]:overflow-x-auto [&_[data-slot=tab-indicator]]:translate-y-0 [&>[data-slot=tab-panel]]:min-h-0 [&>[data-slot=tab-panel]]:flex-col [&>[data-slot=tab-panel]]:overflow-auto"
     >
       <template #tab-label="{ tab }">{{ __(tab.label) }}</template>
       <template #tab-suffix="{ tab, active }">
@@ -171,6 +181,8 @@
         </Badge>
       </template>
       <template #tab-panel="{ tab }">
+        <LinkedTab v-if="tab.linked" :tab="tab" :header="false" />
+        <template v-else>
         <DealsListView
           v-if="tab.label === 'Deals' && rows.length"
           class="mt-4"
@@ -195,6 +207,7 @@
               : ''
           "
         />
+        </template>
       </template>
     </Tabs>
   </div>
@@ -231,6 +244,9 @@ import Icon from '@/components/Icon.vue'
 import LayoutHeader from '@/components/LayoutHeader.vue'
 import DealsListView from '@/components/ListViews/DealsListView.vue'
 import ContactsListView from '@/components/ListViews/ContactsListView.vue'
+import LinkedTab from '@/extensions/LinkedTab.vue'
+import { useRecordTab } from '@/extensions/useRecordTab'
+import { linkedTabs } from '@/extensions/linkedTabs'
 import WebsiteIcon from '@/components/Icons/WebsiteIcon.vue'
 import CameraIcon from '@/components/Icons/CameraIcon.vue'
 import DealsIcon from '@/components/Icons/DealsIcon.vue'
@@ -428,7 +444,6 @@ function getParsedSections(_sections) {
   })
 }
 
-const activeTab = ref('deals')
 const tabs = [
   {
     value: 'deals',
@@ -442,7 +457,13 @@ const tabs = [
     iconLeft: ContactsIcon,
     count: computed(() => contacts.data?.length),
   },
+  // fund: created once here, not in a computed
+  ...linkedTabs('CRM Organization', props.organizationId),
 ]
+const activeTab = useRecordTab('CRM Organization', props.organizationId, tabs)
+const activeLinkedTab = computed(() =>
+  tabs.find((tab) => tab.linked && tab.value === activeTab.value),
+)
 
 const deals = createListResource({
   type: 'list',

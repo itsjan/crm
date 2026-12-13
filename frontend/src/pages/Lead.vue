@@ -51,11 +51,11 @@
       </Tooltip>
     </template>
   </LayoutHeader>
-  <div v-if="doc.name" class="flex h-full overflow-hidden">
+  <div v-if="doc.name" class="crm-record flex h-full overflow-hidden">
     <Tabs
       v-model="activeTab"
       :tabs="tabs"
-      class="flex flex-1 overflow-hidden flex-col [&_[role='tab']]:px-1 [&_[role='tab']]:shrink-0 [&_[role='tablist']]:px-5 [&_[role='tablist']::-webkit-scrollbar]:h-0 [&_[role='tablist']]:min-h-[45px] [&_[role='tablist']]:gap-[22px] [&>[role='tabpanel']:not([hidden])]:flex [&>[role='tabpanel']:not([hidden])]:grow [&>[data-slot=tab-list]]:overflow-x-auto [&_[data-slot=tab-indicator]]:translate-y-0 [&>[data-slot=tab-panel]]:min-h-0 [&>[data-slot=tab-panel]]:flex-col [&>[data-slot=tab-panel]]:overflow-auto"
+      class="crm-material-tabs flex flex-1 overflow-hidden flex-col [&_[role='tab']]:px-1 [&_[role='tab']]:shrink-0 [&_[role='tablist']]:px-5 [&_[role='tablist']::-webkit-scrollbar]:h-0 [&_[role='tablist']]:min-h-[45px] [&_[role='tablist']]:gap-[22px] [&>[role='tabpanel']:not([hidden])]:flex [&>[role='tabpanel']:not([hidden])]:grow [&>[data-slot=tab-list]]:overflow-x-auto [&_[data-slot=tab-indicator]]:translate-y-0 [&>[data-slot=tab-panel]]:min-h-0 [&>[data-slot=tab-panel]]:flex-col [&>[data-slot=tab-panel]]:overflow-auto"
     >
       <template #tab-panel>
         <Activities
@@ -70,7 +70,7 @@
         />
       </template>
     </Tabs>
-    <Resizer class="flex flex-col justify-between border-l" side="right">
+    <Resizer class="crm-record-aside flex flex-col justify-between border-l" side="right">
       <div
         class="flex h-[45px] cursor-copy items-center border-b px-5 py-2.5 text-lg-medium text-ink-gray-9"
         @click="copyToClipboard(leadId)"
@@ -260,14 +260,8 @@ import DeleteLinkedDocModal from '@/components/DeleteLinkedDocModal.vue'
 import ErrorPage from '@/components/ErrorPage.vue'
 import Icon from '@/components/Icon.vue'
 import Resizer from '@/components/Resizer.vue'
-import ActivityIcon from '@/components/Icons/ActivityIcon.vue'
-import EmailIcon from '@/components/Icons/EmailIcon.vue'
 import Email2Icon from '@/components/Icons/Email2Icon.vue'
-import CommentIcon from '@/components/Icons/CommentIcon.vue'
-import DetailsIcon from '@/components/Icons/DetailsIcon.vue'
 import PhoneIcon from '@/components/Icons/PhoneIcon.vue'
-import TaskIcon from '@/components/Icons/TaskIcon.vue'
-import NoteIcon from '@/components/Icons/NoteIcon.vue'
 import WhatsAppIcon from '@/components/Icons/WhatsAppIcon.vue'
 import IndicatorIcon from '@/components/Icons/IndicatorIcon.vue'
 import CameraIcon from '@/components/Icons/CameraIcon.vue'
@@ -276,6 +270,7 @@ import AttachmentIcon from '@/components/Icons/AttachmentIcon.vue'
 import LostReasonModal from '@/components/Modals/LostReasonModal.vue'
 import LayoutHeader from '@/components/LayoutHeader.vue'
 import Activities from '@/components/Activities/Activities.vue'
+import { activityTabs } from '@/components/Activities/activityTabs'
 import AssignTo from '@/components/AssignTo.vue'
 import FilesUploader from '@/components/FilesUploader/FilesUploader.vue'
 import SidePanelLayout from '@/components/SidePanelLayout.vue'
@@ -586,54 +581,7 @@ usePageMeta(() => {
 
 const tabs = computed(() => {
   let tabOptions = [
-    {
-      name: 'Activity',
-      value: 'activity',
-      label: __('Activity'),
-      iconLeft: ActivityIcon,
-    },
-    {
-      name: 'Emails',
-      value: 'emails',
-      label: __('Emails'),
-      iconLeft: EmailIcon,
-    },
-    {
-      name: 'Comments',
-      value: 'comments',
-      label: __('Comments'),
-      iconLeft: CommentIcon,
-    },
-    {
-      name: 'Data',
-      value: 'data',
-      label: __('Data'),
-      iconLeft: DetailsIcon,
-    },
-    {
-      name: 'Calls',
-      value: 'calls',
-      label: __('Calls'),
-      iconLeft: PhoneIcon,
-    },
-    {
-      name: 'Tasks',
-      value: 'tasks',
-      label: __('Tasks'),
-      iconLeft: TaskIcon,
-    },
-    {
-      name: 'Notes',
-      value: 'notes',
-      label: __('Notes'),
-      iconLeft: NoteIcon,
-    },
-    {
-      name: 'Attachments',
-      value: 'attachments',
-      label: __('Attachments'),
-      iconLeft: AttachmentIcon,
-    },
+    ...activityTabs(),
     {
       name: 'WhatsApp',
       value: 'whatsapp',

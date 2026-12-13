@@ -2,6 +2,7 @@
   <RouterLink
     :to="route"
     class="flex cursor-pointer items-center gap-3 px-4 py-3 hover:bg-surface-gray-2"
+    @click.capture="openTaskNotification(n, $event)"
   >
     <NotificationIcon :notification="n" />
     <div class="min-w-0 flex-1">
@@ -38,6 +39,7 @@
 </template>
 <script setup lang="ts">
 import NotificationIcon from '@/components/NotificationIcon.vue'
+import { openTaskNotification } from '@/extensions/taskRecords' // fund: the page of a task's record
 import { formatDate, prettyDate } from '@/utils'
 import { Tooltip } from 'frappe-ui'
 import type { NotificationGroup } from '@/utils/notifications'

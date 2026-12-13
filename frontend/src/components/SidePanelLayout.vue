@@ -75,10 +75,19 @@
                       ]"
                     >
                       <div
-                        class="grid min-h-[28px] flex-1 items-center overflow-hidden text-base"
+                        class="grid min-h-[28px] min-w-0 flex-1 items-center text-base"
+                        :class="{ 'overflow-hidden': field.fieldtype !== 'Button' }"
                       >
+                        <component
+                          :is="recordLinks[field.fieldname].target.to ? 'RouterLink' : 'a'"
+                          v-if="recordLinks[field.fieldname]"
+                          v-bind="recordLinks[field.fieldname].target"
+                          class="truncate px-2 py-1 text-ink-gray-9 underline hover:text-ink-gray-7"
+                        >
+                          {{ recordLinks[field.fieldname].label }}
+                        </component>
                         <div
-                          v-if="
+                          v-else-if="
                             field.read_only &&
                             ![
                               'Int',
@@ -154,7 +163,7 @@
                           doctype="User"
                           :filters="field.filters"
                           :placeholder="
-                            __('Select') + ' ' + field.label + '...'
+                            __('Select {0}...', [__(field.label)])
                           "
                           :hideMe="true"
                           @change="(v) => fieldChange(v, field)"
@@ -319,6 +328,7 @@
                         />
                         <ButtonControl
                           v-else-if="field.fieldtype === 'Button'"
+                          class="crm-field-action"
                           :label="field.label"
                           :icon="field.icon"
                           :theme="getButtonTheme(field.button_color)"
@@ -403,6 +413,10 @@
                       </div>
                     </div>
                   </div>
+                  <p
+                    v-if="field.visible && recordLinks[field.fieldname]?.description"
+                    class="mx-3 mb-2 whitespace-pre-wrap break-words text-base text-ink-gray-7"
+                  >{{ recordLinks[field.fieldname].description }}</p>
                 </template>
               </FadedScrollableDiv>
             </slot>
@@ -469,6 +483,7 @@ const props = defineProps({
   sections: { type: Object, default: () => ({}) },
   doctype: { type: String, default: 'CRM Lead' },
   docname: { type: String, required: true },
+  recordLinks: { type: Object, default: () => ({}) },
   preview: { type: Boolean, default: false },
   addContact: { type: Function, default: null },
 })
@@ -562,13 +577,16 @@ function parsedField(field) {
   const effectiveReadOnly =
     scriptReadOnly !== undefined
       ? scriptReadOnly
-      : field.read_only ||
+      : Boolean(props.recordLinks[field.fieldname]) || field.read_only ||
         (field.read_only_depends_on && read_only_via_depends_on)
 
   let _field = {
     ...field,
     filters: parseLinkFilters(field.link_filters),
-    placeholder: field.placeholder || field.label,
+    placeholder:
+      field.placeholder === `Add ${field.label}...`
+        ? __('Add {0}...', [__(field.label)])
+        : __(field.placeholder || field.label),
     display_via_depends_on: evaluateDependsOnValue(field.depends_on, doc.value),
     mandatory_via_depends_on: evaluateDependsOnValue(
       field.mandatory_depends_on,

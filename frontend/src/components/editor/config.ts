@@ -124,6 +124,20 @@ export const formToolbar: MenuItem[] = [
   MoreMenu,
 ]
 
+/** Toolbar for a text stored as Markdown: only what Markdown can express. */
+export const markdownToolbar: MenuItem[] = [
+  HeadingGroup,
+  Separator,
+  Bold,
+  Italic,
+  Separator,
+  BulletList,
+  OrderedList,
+  Separator,
+  InsertLink,
+  Blockquote,
+]
+
 /** Upload handler for images/files dropped or pasted into an editor. */
 export function uploadFile(
   file: File,

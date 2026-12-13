@@ -3,6 +3,7 @@ import { usersStore } from '@/stores/users'
 import { sessionStore } from '@/stores/session'
 import { viewsStore } from '@/stores/views'
 import { getLandingPage, landingRoute, viewRoute } from '@/utils/landingPage'
+import { getRegisteredPage, registerRecordPages } from '@/extensions/pages'
 
 let setupChecked = false
 
@@ -170,7 +171,15 @@ let router = createRouter({
   routes,
 })
 
+// fund: list and record pages registered by installed apps
+registerRecordPages(router)
+
 router.beforeEach(async (to, from, next) => {
+  // Deal tabs share the page and its composer. A different Deal still remounts.
+  if (to.name === 'Deal') to.meta.viewKey = to.fullPath.split('#')[0]
+  // fund: switching views or tabs on the same record preserves in-progress form edits.
+  if (getRegisteredPage(to.name)?.record_views || getRegisteredPage(to.name)?.tabs) to.meta.viewKey = to.path
+
   router.previousRoute = from
 
   const { isLoggedIn } = sessionStore()

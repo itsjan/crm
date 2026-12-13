@@ -299,6 +299,17 @@ def apply_comments_filter(doctype, filters):
 	filters["name"] = ["in", list(names)]
 
 
+def record_collection_filters(record, doctype):
+	"""Resolve the collection on the server, including its non-removable parent scope."""
+	for page in frappe.get_hooks("crm_pages"):
+		collection = page.get("record_views") or {}
+		if page.get("doctype") == record.get("doctype") and collection.get("doctype") == doctype:
+			parent = frappe.get_doc(page["doctype"], record["name"])
+			parent.check_permission("read")
+			return frappe.get_attr(collection["scope_method"])(parent)
+	frappe.throw(_("Unknown record collection"), frappe.PermissionError)
+
+
 @frappe.whitelist()
 def get_data(
 	doctype: str,
@@ -314,6 +325,7 @@ def get_data(
 	kanban_fields: str | list | None = None,
 	view: str | dict | None = None,
 	default_filters: dict | None = None,
+	record: dict | None = None,
 ):
 	custom_view = False
 	filters = frappe._dict(filters)
@@ -342,7 +354,13 @@ def get_data(
 		default_filters = frappe.parse_json(default_filters)
 		filters.update(default_filters)
 
+	# Pair each tree result with its applied filters before comments are resolved to record names.
+	tree_context = {"tree_filters": dict(filters)} if record and view_type == "tree" else {}
 	apply_comments_filter(doctype, filters)
+	query_filters = filters
+	if record:
+		scope = record_collection_filters(record, doctype)
+		query_filters = convert_filter_to_tuple(doctype, filters) + convert_filter_to_tuple(doctype, scope)
 
 	is_default = True
 	data = []
@@ -419,7 +437,7 @@ def get_data(
 			frappe.get_list(
 				doctype,
 				fields=rows,
-				filters=filters,
+				filters=query_filters,
 				order_by=order_by,
 				page_length=page_length,
 			)
@@ -462,12 +480,16 @@ def get_data(
 		add_task_all_day(doctype, rows)
 
 		for kc in kanban_columns:
-			column_filters = {column_field: kc.get("name")}
+			column_filters = convert_filter_to_tuple(doctype, query_filters) + [
+				[doctype, column_field, "=", kc.get("name")]
+			]
 			order = kc.get("order")
-			if (column_field in filters and filters.get(column_field) != kc.get("name")) or kc.get("delete"):
+			if kc.get("delete") or (
+				isinstance(filters.get(column_field), str) and filters[column_field] != kc.get("name")
+			):
 				column_data = []
+				kc["count"] = kc["all_count"] = 0
 			else:
-				column_filters.update(filters.copy())
 				column_page_length = kc.get("page_length", 20)
 
 				if order:
@@ -478,17 +500,14 @@ def get_data(
 					column_data = frappe.get_list(
 						doctype,
 						fields=rows,
-						filters=convert_filter_to_tuple(doctype, column_filters),
+						filters=column_filters,
 						order_by=order_by,
 						page_length=column_page_length,
 					)
 
-				new_filters = filters.copy()
-				new_filters.update({column_field: kc.get("name")})
-
 				all_count = frappe.get_list(
 					doctype,
-					filters=convert_filter_to_tuple(doctype, new_filters),
+					filters=column_filters,
 					fields=[COUNT_NAME],
 				)[0].total_count
 
@@ -591,11 +610,12 @@ def get_data(
 		"page_length_count": page_length_count,
 		"is_default": is_default,
 		"views": get_views(doctype),
-		"total_count": frappe.get_list(doctype, filters=filters, fields=[COUNT_NAME])[0].total_count,
+		"total_count": frappe.get_list(doctype, filters=query_filters, fields=[COUNT_NAME])[0].total_count,
 		"row_count": len(data),
 		"form_script": get_form_script(doctype),
 		"list_script": get_form_script(doctype, "List"),
 		"view_type": view_type,
+		**tree_context,
 	}
 
 
@@ -833,25 +853,37 @@ def remove_doc_link(doctype, docname):
 		pass
 
 
-def remove_contact_link(doctype, docname):
-	if not doctype or not docname:
-		return
+def remove_contact_link(doctype, docname, contact):
+	doc = frappe.get_doc(doctype, docname)
+	direct_field = doc.meta.get_field("contact")
+	clear_direct = (
+		doc.get("contact") == contact
+		and direct_field
+		and direct_field.fieldtype == "Link"
+		and direct_field.options == "Contact"
+	)
+	rows = []
+	child_type = doc.get_table_field_doctype("contacts")
+	if child_type:
+		row_field = frappe.get_meta(child_type).get_field("contact")
+		if row_field and row_field.fieldtype == "Link" and row_field.options == "Contact":
+			rows = doc.get("contacts", {"contact": contact})
 
-	try:
-		linked_doc_data = frappe.get_doc(doctype, docname)
-		linked_doc_data.update(
-			{
-				"contact": None,
-				"contacts": [],
-			}
-		)
-		linked_doc_data.save(ignore_permissions=True)
-	except (frappe.DoesNotExistError, frappe.ValidationError):
-		pass
+	if clear_direct or rows:
+		if clear_direct:
+			doc.contact = None
+		for row in rows:
+			doc.remove(row)
+		doc.save()
 
 
 @frappe.whitelist()
-def remove_linked_doc_reference(items: str | list, remove_contact: bool = False, delete: bool = False):
+def remove_linked_doc_reference(
+	items: str | list, remove_contact: bool = False, delete: bool = False, contact: str | None = None
+):
+	if remove_contact and not contact:
+		frappe.throw(_("{0} is required").format(_("Contact")))
+
 	if isinstance(items, str):
 		items = frappe.parse_json(items)
 
@@ -864,7 +896,7 @@ def remove_linked_doc_reference(items: str | list, remove_contact: bool = False,
 
 		try:
 			if remove_contact:
-				remove_contact_link(item["doctype"], item["docname"])
+				remove_contact_link(item["doctype"], item["docname"], contact)
 			else:
 				remove_doc_link(item["doctype"], item["docname"])
 			if delete:
@@ -913,6 +945,7 @@ def delete_bulk_docs(doctype: str, items: str | list, delete_linked: bool = Fals
 						}
 					],
 					remove_contact=doctype == "Contact",
+					contact=doc if doctype == "Contact" else None,
 					delete=delete_linked,
 				)
 		except Exception as e:

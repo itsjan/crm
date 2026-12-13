@@ -131,7 +131,7 @@
    "fieldname": "type",
    "fieldtype": "Select",
    "label": "Type",
-   "options": "list\ngroup_by\nkanban"
+   "options": "list\ngroup_by\nkanban\ntree"
   },
   {
    "fieldname": "group_by_tab",

@@ -41,12 +41,12 @@
               :rows="linkedDocs"
               :columns="[
                 {
-                  label: 'Document',
+                  label: __('Document'),
                   key: 'title',
                   width: '19rem',
                 },
                 {
-                  label: 'Master',
+                  label: __('Master'),
                   key: 'reference_doctype',
                   width: '12rem',
                 },
@@ -225,6 +225,7 @@ const unlinkLinkedDoc = (doc) => {
   call('crm.api.doc.remove_linked_doc_reference', {
     items: selectedDocs,
     remove_contact: props.doctype == 'Contact',
+    contact: props.doctype == 'Contact' ? props.docname : undefined,
     delete: doc.delete,
   }).then(() => {
     linkedDocsResource.reload()

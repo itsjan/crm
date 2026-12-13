@@ -1,10 +1,13 @@
 <template>
+  <!-- fund: the New menu follows the tabs a page selects (:tabs) -->
   <ActivityHeader
     v-model="activeTab"
     v-model:showWhatsappTemplates="showWhatsappTemplates"
     v-model:showFilesUploader="showFilesUploader"
     v-model:emailBox="emailBox"
     :title="title"
+    :hasWhatsAppTab="tabs.some(tab => tab.value === 'whatsapp')"
+    :tabs="actionTabs"
     :doc="doc"
     :whatsappBox="whatsappBox"
     :modalRef="modalRef"
@@ -343,7 +346,8 @@
                 >
                   {{ __(activity.data.field_label) }}
                 </span>
-                <span v-if="activity.value">{{ __(activity.value) }}</span>
+                <!-- fund: the connecting word takes the sentence's kind (added, removed, changed) as its context -->
+                <span v-if="activity.value">{{ __(activity.value, null, activity.type) }}</span>
                 <span
                   v-if="activity.data?.old_value"
                   class="max-w-xs font-medium text-ink-gray-8"
@@ -495,11 +499,13 @@
     :doctype="doctype"
     @send="(t) => sendTemplate(t)"
   />
+  <!-- fund: on other pages than Lead and Deal the page selects the created kind's tab -->
   <AllModals
     ref="modalRef"
     v-model="all_activities"
     :doctype="doctype"
     :doc="doc"
+    @redirect="changeTabTo"
   />
   <FilesUploader
     v-model="showFilesUploader"
@@ -519,6 +525,7 @@ import EmailArea from '@/components/Activities/EmailArea.vue'
 import CommentArea from '@/components/Activities/CommentArea.vue'
 import CallArea from '@/components/Activities/CallArea.vue'
 import NoteArea from '@/components/Activities/NoteArea.vue'
+import { highlightRow } from '@/extensions/highlightRow' // fund
 import { useNoteView } from '@/composables/noteView'
 import TaskArea from '@/components/Activities/TaskArea.vue'
 import AttachmentArea from '@/components/Activities/AttachmentArea.vue'
@@ -594,6 +601,7 @@ const props = defineProps({
   doctype: { type: String, default: 'CRM Lead' },
   docname: { type: String, default: '' },
   tabs: { type: Array, default: () => [] },
+  actionTabs: { type: Array, default: null }, // fund: tab values that limit the New menu
 })
 
 const emit = defineEmits(['beforeSave', 'afterSave'])
@@ -632,8 +640,8 @@ let linkedRowOnLoad = linkedRow(route.hash)
 
 const all_activities = createResource({
   url: 'crm.api.activities.get_activities',
-  params: { name: props.docname },
-  cache: ['activity', props.docname],
+  params: { doctype: props.doctype, name: props.docname },
+  cache: ['activity', props.doctype, props.docname],
   auto: true,
   transform: ([versions, calls, notes, tasks, attachments]) => {
     return { versions, calls, notes, tasks, attachments }
@@ -665,7 +673,7 @@ const whatsappMessages = createResource({
 watch(
   whatsappEnabled,
   (enabled) => {
-    if (enabled) whatsappMessages.fetch()
+    if (enabled && props.tabs.some(tab => tab.value === 'whatsapp')) whatsappMessages.fetch()
   },
   { immediate: true },
 )
@@ -727,7 +735,7 @@ function handleDocinfoUpdate({ doc, key }) {
   if (doc.reference_name !== props.docname) return
 
   all_activities.reload()
-  _document.reload()
+  if (!_document.isDirty) _document.reload()
 }
 
 function sendTemplate(template) {
@@ -990,6 +998,7 @@ function scroll(hash) {
       el.scrollIntoView({ behavior: 'smooth' })
       el.focus()
     }
+    if (hash && el) highlightRow(el) // fund: the row an address points at is highlighted
   }, 500)
 }
 

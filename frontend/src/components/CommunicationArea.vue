@@ -113,6 +113,7 @@ import Email2Icon from '@/components/Icons/Email2Icon.vue'
 import { isContentEmpty, htmlToText } from '@/utils'
 import { createDialog } from '@/utils/dialogs'
 import {
+  emailSubjectFields,
   getEmailSubject,
   loadUserEmailSubjects,
 } from '@/composables/emailSubject'
@@ -121,6 +122,7 @@ import { useStorage, useWindowSize } from '@vueuse/core'
 import { useTelemetry } from '@framework/ui/telemetry'
 import { call, createResource, toast } from 'frappe-ui'
 import { ref, watch, computed } from 'vue'
+import { getRegisteredPage } from '@/extensions/pages' // fund: the subject of a registered page
 
 const props = defineProps({
   doctype: { type: String, default: 'CRM Lead' },
@@ -208,7 +210,19 @@ const attachments = useStorage(
 
 loadUserEmailSubjects()
 
-const subject = computed(() => getEmailSubject(props.doctype, doc.value))
+const subject = computed(() => {
+  const page = getRegisteredPage(props.doctype)
+  // fund: a page registered by an app has no subject format of its own and starts from its title field
+  if (page?.title_field && !emailSubjectFields[props.doctype]) {
+    const prefix =
+      doc.value?.lead_name ||
+      doc.value?.organization ||
+      doc.value?.[page.title_field] ||
+      ''
+    return `${prefix} (#${doc.value.name})`
+  }
+  return getEmailSubject(props.doctype, doc.value)
+})
 
 // Subject format may load after mount; update it unless the user already typed one
 watch(subject, (value, oldValue) => {

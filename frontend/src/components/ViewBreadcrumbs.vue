@@ -1,16 +1,18 @@
 <template>
   <div class="flex items-center">
-    <router-link
-      :to="{ name: routeName }"
-      class="px-0.5 py-1 text-lg-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-outline-gray-3"
-      :class="[
-        viewControls && viewControls.viewsDropdownOptions
-          ? 'text-ink-gray-5 hover:text-ink-gray-7'
-          : 'text-ink-gray-7',
-      ]"
-    >
-      {{ __(routeName) }}
-    </router-link>
+    <slot>
+      <router-link
+        :to="{ name: routeName }"
+        class="px-0.5 py-1 text-lg-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-outline-gray-3"
+        :class="[
+          viewControls && viewControls.viewsDropdownOptions
+            ? 'text-ink-gray-5 hover:text-ink-gray-7'
+            : 'text-ink-gray-7',
+        ]"
+      >
+        {{ __(routeName) }}
+      </router-link>
+    </slot>
     <span
       v-if="viewControls && viewControls.viewsDropdownOptions"
       class="mx-0.5 text-base text-ink-gray-4"
@@ -37,6 +39,7 @@
       <template #item-suffix="{ item, close, selected }">
         <div v-if="item.name" class="flex flex-row-reverse gap-2 items-center">
           <Dropdown
+            v-if="viewControls.viewActions"
             side="right"
             :offset="15"
             :options="viewControls.viewActions(item, close)"

@@ -61,7 +61,8 @@ async function saveAssignees(
     (a) => a.name !== document.doc[ownerField.value],
   )
 
-  let owner = ownerField.value.replace('_', ' ')
+  const owner =
+    ownerField.value === 'lead_owner' ? __('Lead Owner') : __('Deal Owner')
 
   if (
     document.doc[ownerField.value] &&

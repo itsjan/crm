@@ -38,16 +38,30 @@
       </Dropdown>
     </template>
   </LayoutHeader>
-  <div v-if="doc.name" class="flex h-full overflow-hidden">
+  <div v-if="doc.name" class="crm-record flex h-full overflow-hidden">
     <Tabs
       ref="dealTabsRef"
       v-model="activeTab"
       as="div"
       :tabs="tabs"
-      class="flex flex-1 overflow-hidden flex-col [&_[role='tab']]:px-1 [&_[role='tab']]:shrink-0 [&_[role='tablist']]:px-5 [&_[role='tablist']::-webkit-scrollbar]:h-0 [&_[role='tablist']]:min-h-[45px] [&_[role='tablist']]:gap-[22px] [&>[role='tabpanel']:not([hidden])]:flex [&>[role='tabpanel']:not([hidden])]:grow [&>[data-slot=tab-list]]:overflow-x-auto [&_[data-slot=tab-indicator]]:translate-y-0 [&>[data-slot=tab-panel]]:min-h-0 [&>[data-slot=tab-panel]]:flex-col [&>[data-slot=tab-panel]]:overflow-auto"
+      class="crm-material-tabs flex flex-1 overflow-hidden flex-col [&_[role='tab']]:px-1 [&_[role='tab']]:shrink-0 [&_[role='tablist']]:px-5 [&_[role='tablist']::-webkit-scrollbar]:h-0 [&_[role='tablist']]:min-h-[45px] [&_[role='tablist']]:gap-[22px] [&>[role='tabpanel']:not([hidden])]:flex [&>[role='tabpanel']:not([hidden])]:grow [&>[data-slot=tab-list]]:overflow-x-auto [&_[data-slot=tab-indicator]]:translate-y-0 [&>[data-slot=tab-panel]]:min-h-0 [&>[data-slot=tab-panel]]:flex-col [&>[data-slot=tab-panel]]:overflow-auto"
     >
-      <template #tab-panel>
+      <!-- fund: tabs of linked records (extensions/linkedTabs.js) -->
+      <template #tab-suffix="{ tab, active }">
+        <Badge
+          v-if="tab.linked"
+          :class="[active ? 'bg-surface-gray-10' : 'bg-gray-600']"
+          variant="solid"
+          theme="gray"
+          size="sm"
+        >
+          {{ tab.count }}
+        </Badge>
+      </template>
+      <template #tab-panel="{ tab }">
+        <LinkedTab v-if="tab.linked" :tab="tab" />
         <Activities
+          v-else
           ref="activities"
           v-model:reload="reload"
           v-model:activeTab="activeTab"
@@ -59,7 +73,7 @@
         />
       </template>
     </Tabs>
-    <Resizer side="right" class="flex flex-col justify-between border-l">
+    <Resizer side="right" class="crm-record-aside flex flex-col justify-between border-l">
       <div
         class="flex h-[45px] cursor-copy items-center border-b px-5 py-2.5 text-lg-medium text-ink-gray-9"
         @click="copyToClipboard(dealId)"
@@ -338,14 +352,8 @@ import ErrorPage from '@/components/ErrorPage.vue'
 import Icon from '@/components/Icon.vue'
 import Resizer from '@/components/Resizer.vue'
 import LoadingIndicator from '@/components/Icons/LoadingIndicator.vue'
-import ActivityIcon from '@/components/Icons/ActivityIcon.vue'
-import EmailIcon from '@/components/Icons/EmailIcon.vue'
 import Email2Icon from '@/components/Icons/Email2Icon.vue'
-import CommentIcon from '@/components/Icons/CommentIcon.vue'
-import DetailsIcon from '@/components/Icons/DetailsIcon.vue'
 import PhoneIcon from '@/components/Icons/PhoneIcon.vue'
-import TaskIcon from '@/components/Icons/TaskIcon.vue'
-import NoteIcon from '@/components/Icons/NoteIcon.vue'
 import WhatsAppIcon from '@/components/Icons/WhatsAppIcon.vue'
 import IndicatorIcon from '@/components/Icons/IndicatorIcon.vue'
 import LinkIcon from '@/components/Icons/LinkIcon.vue'
@@ -355,6 +363,9 @@ import AttachmentIcon from '@/components/Icons/AttachmentIcon.vue'
 import FileTextIcon from '@/components/Icons/FileTextIcon.vue'
 import LayoutHeader from '@/components/LayoutHeader.vue'
 import Activities from '@/components/Activities/Activities.vue'
+import { activityTabs } from '@/components/Activities/activityTabs'
+import LinkedTab from '@/extensions/LinkedTab.vue'
+import { linkedTabs } from '@/extensions/linkedTabs'
 import OrganizationModal from '@/components/Modals/OrganizationModal.vue'
 import LostReasonModal from '@/components/Modals/LostReasonModal.vue'
 import AssignTo from '@/components/AssignTo.vue'
@@ -749,56 +760,12 @@ usePageMeta(() => {
   }
 })
 
+// fund: created once, not in a computed: creating a list resource inside one re-triggers it
+const dealLinkedTabs = linkedTabs('CRM Deal', props.dealId)
+
 const tabs = computed(() => {
   let tabOptions = [
-    {
-      name: 'Activity',
-      value: 'activity',
-      label: __('Activity'),
-      iconLeft: ActivityIcon,
-    },
-    {
-      name: 'Emails',
-      value: 'emails',
-      label: __('Emails'),
-      iconLeft: EmailIcon,
-    },
-    {
-      name: 'Comments',
-      value: 'comments',
-      label: __('Comments'),
-      iconLeft: CommentIcon,
-    },
-    {
-      name: 'Data',
-      value: 'data',
-      label: __('Data'),
-      iconLeft: DetailsIcon,
-    },
-    {
-      name: 'Calls',
-      value: 'calls',
-      label: __('Calls'),
-      iconLeft: PhoneIcon,
-    },
-    {
-      name: 'Tasks',
-      value: 'tasks',
-      label: __('Tasks'),
-      iconLeft: TaskIcon,
-    },
-    {
-      name: 'Notes',
-      value: 'notes',
-      label: __('Notes'),
-      iconLeft: NoteIcon,
-    },
-    {
-      name: 'Attachments',
-      value: 'attachments',
-      label: __('Attachments'),
-      iconLeft: AttachmentIcon,
-    },
+    ...activityTabs(),
     {
       name: 'WhatsApp',
       value: 'whatsapp',
@@ -813,6 +780,7 @@ const tabs = computed(() => {
       iconLeft: FileTextIcon,
       condition: () => canViewQuotations.value,
     },
+    ...dealLinkedTabs,
   ]
   return tabOptions.filter((tab) => (tab.condition ? tab.condition() : true))
 })
@@ -996,7 +964,7 @@ function deleteDeal() {
 const activities = ref(null)
 
 async function openEmailBox() {
-  const tab = ['emails', 'comments', 'activities'].includes(activeTab.value)
+  const tab = ['emails', 'comments', 'activity'].includes(activeTab.value)
     ? activeTab.value
     : 'emails'
   const shown = await showActivitiesTab(() => activities.value, activeTab, tab)
