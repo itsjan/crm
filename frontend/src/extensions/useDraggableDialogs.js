@@ -2,7 +2,9 @@ import { computed, shallowRef } from 'vue'
 import { useDraggable, useEventListener, useMediaQuery } from '@vueuse/core'
 import './draggableDialogs.css'
 
-const dialog = '.dialog-content[role="dialog"]'
+// An app's own dialog joins with the attribute and marks its handle with
+// the custom property --crm-dialog-handle.
+const dialog = '.dialog-content[role="dialog"], [data-crm-dialog-movable]'
 const title = ':is(header, h1, h2, h3):not(.sr-only, .sr-only *)'
 const controls = 'button, a, input, select, textarea, label, [role="button"], [role="combobox"], [contenteditable="true"]'
 
@@ -42,8 +44,11 @@ export function useDraggableDialogs() {
         el.style.setProperty('--crm-dialog-width', el.offsetWidth + 'px')
         el.setAttribute('data-crm-dialog-moved', '')
       }
-      el.style.setProperty('--crm-dialog-x', Math.max(0, x) + 'px')
-      el.style.setProperty('--crm-dialog-y', Math.max(0, y) + 'px')
+      // An app's own dialog has no scroll container to keep it in view.
+      const free = !el.closest('.dialog-scroll-container')
+      const fit = (v, room) => Math.max(0, free ? Math.min(v, room) : v)
+      el.style.setProperty('--crm-dialog-x', fit(x, innerWidth - el.offsetWidth) + 'px')
+      el.style.setProperty('--crm-dialog-y', fit(y, innerHeight - el.offsetHeight) + 'px')
     },
   })
 

@@ -20,7 +20,7 @@
     touch-action: none;
   }
 
-  .dialog-content[data-crm-dialog-moved] {
+  [data-crm-dialog-moved] {
     position: fixed;
     left: var(--crm-dialog-x);
     top: var(--crm-dialog-y);
