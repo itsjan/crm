@@ -1,12 +1,11 @@
 /* The same six inks paint the CRM and the samples in Preferences. */
-:root { --crm-artwork: url('./folded-paper.webp'); }
+:root, .crm-palette-studio { --crm-artwork: var(--studio-image, url('./folded-paper.webp')); }
 .crm-palette-studio {
-  --palette-paper: #f3f8fd;
-  --palette-sand: #d9e7f0;
-  --palette-accent: #a7c4d8;
-  --palette-action: #718fa6;
-  --palette-slate: #455e72;
-  --palette-ink: #192f40;
+  --palette-paper: oklch(.973 calc(.012 * var(--crm-chroma)) var(--crm-hue));
+  --palette-sand: oklch(.895 calc(.043 * var(--crm-chroma)) var(--crm-hue));
+  --palette-action: oklch(.475 calc(.086 * var(--crm-chroma)) var(--crm-hue));
+  --palette-slate: oklch(.369 calc(.035 * var(--crm-chroma)) var(--crm-hue));
+  --palette-ink: oklch(.252 calc(.054 * var(--crm-chroma)) var(--crm-hue));
 }
 /* Sampled from the reference's paper panel, chart bars, navigation and waves. */
 .crm-palette-kintsugi {
@@ -58,13 +57,211 @@
   --palette-pale: #dae4e0;
 }
 
+:root[data-theme='dark'] {
+  --crm-fuengirola-sea: url('../../../../docs/theme-concepts/fuengirola-night.webp');
+  --crm-fuji-photo: url('../../../../docs/theme-concepts/fuji-dawn.webp');
+  --crm-orion-photo: url('../../../../docs/theme-concepts/orion-night.webp');
+  --crm-saturn-photo: url('../../../../docs/theme-concepts/saturn-night.webp');
+}
+.crm-palette-fuengirola {
+  --crm-artwork: var(--crm-fuengirola-sea, url('../../../../docs/theme-concepts/fuengirola-sea.webp'));
+  --palette-paper: #fff6e8;
+  --palette-sand: #e6c6a2;
+  --palette-accent: #e8892e;
+  --palette-action: #126675;
+  --palette-slate: #395666;
+  --palette-ink: #172f39;
+}
+/* Keep the bay and the waterfront in view on narrower screens. */
+:root.crm-palette-fuengirola[data-crm-backdrop-choice='coast']:not([data-theme='dark']) .crm-theme-shell {
+  background-position: 35% center;
+}
+:root.crm-palette-fuengirola[data-theme='dark'][data-crm-backdrop-choice='coast'] {
+  --crm-night-scene: linear-gradient(
+    color-mix(in srgb, var(--surface-base) 38%, transparent),
+    color-mix(in srgb, var(--surface-base) 50%, transparent)), var(--crm-artwork) 68% center / cover;
+}
+:root.crm-palette-fuengirola[data-crm-backdrop-choice='artwork'] {
+  --crm-artwork: url('../../../../docs/theme-concepts/fuengirola.webp');
+}
+:root.crm-palette-fuengirola[data-crm-backdrop-choice='mijas'] {
+  --crm-artwork: url('../../../../docs/theme-concepts/fuengirola-coast.webp');
+}
+.crm-palette-suopursu {
+  --crm-artwork: url('../../../../docs/theme-concepts/suopursu.webp');
+  --palette-paper: #faf3ef;
+  --palette-sand: #dfcbc5;
+  --palette-accent: #b88896;
+  --palette-action: #596747;
+  --palette-slate: #59565b;
+  --palette-ink: #2b302a;
+}
+.crm-palette-yopaino {
+  --crm-artwork: url('../../../../docs/theme-concepts/yopaino.webp');
+  --palette-paper: #fbf0e9;
+  --palette-sand: #dfb4aa;
+  --palette-accent: #ed6a55;
+  --palette-action: #493870;
+  --palette-slate: #4a3b57;
+  --palette-ink: #25172d;
+}
+
+.crm-palette-fuji {
+  --crm-artwork: var(--crm-fuji-photo, url('../../../../docs/theme-concepts/fuji-autumn.webp'));
+  --palette-paper: #f6f7fb;
+  --palette-sand: #c4d6eb;
+  --palette-accent: #ed8252;
+  --palette-action: #a4352a;
+  --palette-slate: #475573;
+  --palette-ink: #191f35;
+}
+
+.crm-palette-kupari {
+  --crm-artwork: url('../../../../docs/theme-concepts/kupari.webp');
+  --palette-paper: #f3f5eb;
+  --palette-sand: #c4d3bf;
+  --palette-accent: #69ae9a;
+  --palette-action: #386d62;
+  --palette-slate: #485953;
+  --palette-ink: #1c322e;
+}
+.crm-palette-pellava {
+  --crm-artwork: url('../../../../docs/theme-concepts/pellava.webp');
+  --palette-paper: #fbf6ed;
+  --palette-sand: #e5d4bd;
+  --palette-accent: #c89f79;
+  --palette-action: #80523e;
+  --palette-slate: #695b54;
+  --palette-ink: #352b28;
+}
+.crm-palette-spektroliitti {
+  --crm-artwork: url('../../../../docs/theme-concepts/spektroliitti.webp');
+  --palette-paper: #f2f1fc;
+  --palette-sand: #cbc9e1;
+  --palette-accent: #8877d8;
+  --palette-action: #425b94;
+  --palette-slate: #454a67;
+  --palette-ink: #171b31;
+}
+.crm-palette-koli {
+  --crm-artwork: url('../../../../docs/theme-concepts/koli.webp');
+  --palette-paper: #f3f5ef;
+  --palette-sand: #c6d5cb;
+  --palette-accent: #9daf74;
+  --palette-action: #486741;
+  --palette-slate: #445f70;
+  --palette-ink: #203335;
+}
+.crm-palette-serengeti {
+  --crm-artwork: url('../../../../docs/theme-concepts/serengeti.webp');
+  --palette-paper: #fff4e5;
+  --palette-sand: #ebc8a0;
+  --palette-accent: #eb9c4a;
+  --palette-action: #8c452d;
+  --palette-slate: #695043;
+  --palette-ink: #34251e;
+}
+.crm-palette-denali {
+  --crm-artwork: url('../../../../docs/theme-concepts/denali.webp');
+  --palette-paper: #faf2f4;
+  --palette-sand: #d8c6d0;
+  --palette-accent: #d7828b;
+  --palette-action: #75445d;
+  --palette-slate: #584e6c;
+  --palette-ink: #282238;
+}
+
+.crm-palette-earth {
+  --crm-artwork: url('../../../../docs/theme-concepts/earth.webp');
+  --crm-photo-frame: 80% center / contain;
+  --palette-paper: #eff8ff;
+  --palette-sand: #b7d8f6;
+  --palette-accent: #38acf3;
+  --palette-action: #0c559d;
+  --palette-slate: #374e70;
+  --palette-ink: #071629;
+}
+.crm-palette-orion {
+  --crm-artwork: var(--crm-orion-photo, url('../../../../docs/theme-concepts/orion.webp'));
+  --palette-paper: #faf4ff;
+  --palette-sand: #d7c6f0;
+  --palette-accent: #e366ad;
+  --palette-action: #73369d;
+  --palette-slate: #504674;
+  --palette-ink: #160e2b;
+}
+.crm-palette-saturn {
+  --crm-artwork: var(--crm-saturn-photo, url('../../../../docs/theme-concepts/saturn.webp'));
+  --crm-photo-frame: center 60% / contain;
+  --palette-paper: #fff7ea;
+  --palette-sand: #ead6ac;
+  --palette-accent: #eba14e;
+  --palette-action: #8a481c;
+  --palette-slate: #584e57;
+  --palette-ink: #1b1621;
+}
+
+.crm-palette-jaavalo {
+  --crm-artwork: url('../../../../docs/theme-concepts/jaavalo.webp');
+  --palette-paper: #edf9f5;
+  --palette-sand: #a6ded4;
+  --palette-accent: #ff955d;
+  --palette-action: #9c411d;
+  --palette-slate: #215452;
+  --palette-ink: #051e21;
+}
+.crm-palette-perhoskalat {
+  --crm-artwork: url('../../../../docs/theme-concepts/perhoskalat.webp');
+  --palette-paper: #fffbee;
+  --palette-sand: #f9dfa1;
+  --palette-accent: #ffb918;
+  --palette-action: #07508a;
+  --palette-slate: #355373;
+  --palette-ink: #071d38;
+}
+.crm-palette-vastavalo {
+  --crm-artwork: url('../../../../docs/theme-concepts/vastavalo.webp');
+  --palette-paper: #f0f8ff;
+  --palette-sand: #c1d9ee;
+  --palette-accent: #29dcca;
+  --palette-action: #00636c;
+  --palette-slate: #385477;
+  --palette-ink: #061430;
+}
+
+/* Extend the six palette inks to chart series unless a palette supplies its own. */
+:where(.crm-themed-palette) {
+  --palette-clay: color-mix(in srgb, var(--palette-accent) 55%, var(--palette-slate));
+  --palette-mist: color-mix(in srgb, var(--palette-sand) 60%, var(--palette-slate));
+  --palette-warm: color-mix(in srgb, var(--palette-accent) 50%, var(--palette-paper));
+  --palette-shadow: color-mix(in srgb, var(--palette-ink) 70%, var(--palette-slate));
+  --palette-steel: color-mix(in srgb, var(--palette-slate) 68%, var(--palette-sand));
+  --palette-haze: color-mix(in srgb, var(--palette-sand) 78%, var(--palette-paper));
+  --palette-pale: color-mix(in srgb, var(--palette-paper) 75%, var(--palette-sand));
+}
+
 :root[data-theme='dark'] .crm-backdrop-picker { display: none; }
-.crm-palette-picker { min-inline-size: 0; }
+.crm-palette-picker {
+  min-inline-size: 0;
+  container-type: inline-size;
+}
 .crm-palette-options {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 112px), 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
   margin-top: 8px;
+}
+.crm-studio-options {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+@container (width < 560px) {
+  .crm-studio-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (width < 424px) {
+  .crm-palette-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (width < 280px) {
+  .crm-palette-options { grid-template-columns: minmax(0, 1fr); }
 }
 .crm-palette-option {
   position: relative;
@@ -76,7 +273,19 @@
   color: var(--ink-gray-8);
   cursor: pointer;
 }
+/* Keep the native focus target inside the card as the settings pane scrolls. */
+.crm-palette-option > input[type='radio'] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
 .crm-palette-option:has(input:checked) {
+  /* Follow the selected background if this theme offers several pictures. */
+  --crm-artwork: inherit;
   border-color: var(--ink-gray-7);
   box-shadow: inset 0 0 0 1px var(--ink-gray-7);
 }
@@ -86,10 +295,35 @@
 }
 .crm-palette-sample {
   display: block;
-  height: 22px;
+  height: 6px;
   background: linear-gradient(to right,
     var(--palette-paper) 0 23%, var(--palette-sand) 23% 40%, var(--palette-accent) 40% 60%,
     var(--palette-action) 60% 73%, var(--palette-slate) 73% 86%, var(--palette-ink) 86% 100%);
+}
+.crm-palette-art {
+  display: block;
+  width: 100%;
+  aspect-ratio: 5.5;
+  min-height: 42px;
+  max-height: 88px;
+  background: var(--palette-sand, var(--studio-paper)) var(--crm-artwork) center / cover;
+}
+.crm-palette-studio > .crm-palette-art {
+  background-color: color-mix(in srgb, var(--palette-accent) 42%, var(--palette-paper));
+  background-blend-mode: multiply;
+}
+.crm-palette-shu > .crm-palette-art { background-position: center 33%; }
+.crm-palette-fuji > .crm-palette-art { background-position: center 64%; }
+:root[data-theme='dark'] .crm-palette-fuji > .crm-palette-art { background-position: center 54%; }
+.crm-palette-denali > .crm-palette-art { background-position: center 23%; }
+.crm-palette-jaavalo > .crm-palette-art { background-position: center 42%; }
+.crm-palette-perhoskalat > .crm-palette-art { background-position: center 70%; }
+.crm-palette-vastavalo > .crm-palette-art { background-position: center 24%; }
+.crm-palette-earth > .crm-palette-art {
+  background: black var(--crm-artwork) center 5% / 93% auto no-repeat;
+}
+.crm-palette-saturn > .crm-palette-art {
+  background: black var(--crm-artwork) center 48% / 78% auto no-repeat;
 }
 .crm-palette-caption {
   display: flex;
@@ -107,7 +341,7 @@
   transform: rotate(-45deg);
 }
 
-:root:is(.crm-palette-kintsugi, .crm-palette-shu, .crm-palette-aizome) {
+:root.crm-themed-palette {
   --crm-artwork-blend: normal;
   --chart-categorical-1: var(--palette-slate);
   --chart-categorical-2: var(--palette-accent);
@@ -150,9 +384,9 @@
     --outline-gray-2: color-mix(in srgb, var(--palette-paper) 70%, var(--palette-slate));
     --ink-gray-9: var(--palette-ink);
     --ink-gray-8: var(--palette-ink);
-    --ink-gray-7: color-mix(in srgb, var(--palette-ink) 50%, var(--palette-slate));
-    --ink-gray-6: var(--palette-slate);
-    --ink-gray-5: color-mix(in srgb, var(--palette-slate) 92%, var(--palette-paper));
+    --ink-gray-7: color-mix(in srgb, var(--palette-ink) 68%, var(--palette-slate));
+    --ink-gray-6: color-mix(in srgb, var(--palette-ink) 52%, var(--palette-slate));
+    --ink-gray-5: color-mix(in srgb, var(--palette-ink) 38%, var(--palette-slate));
     --crm-navy: var(--palette-ink);
     --crm-glass: color-mix(in srgb, var(--palette-paper) 90%, transparent);
     --crm-panel: color-mix(in srgb, var(--palette-paper) 84%, transparent);
@@ -188,10 +422,11 @@
     & .crm-material-tabs > .record-tabs-bar > [data-slot='tab-list'] > [aria-selected='true'] {
       color: var(--palette-action);
     }
-    & .vgl-item:nth-child(4n + 2) .crm-metric { background: color-mix(in srgb, var(--palette-paper) 87%, var(--palette-slate)); }
-    & .vgl-item:nth-child(4n + 3) .crm-metric { background: color-mix(in srgb, var(--palette-paper) 76%, var(--palette-accent)); }
+    & .vgl-item:nth-child(4n + 2) .crm-metric { --crm-metric-paper: color-mix(in srgb, var(--palette-paper) 87%, var(--palette-slate)); }
+    & .vgl-item:nth-child(4n + 3) .crm-metric { --crm-metric-paper: color-mix(in srgb, var(--palette-paper) 76%, var(--palette-accent)); }
     & .vgl-item:nth-child(4n) .crm-metric {
-      background: var(--palette-slate);
+      --crm-metric-paper: var(--palette-slate);
+      --crm-metric-min-fill: 83%;
       border-color: var(--palette-slate);
       box-shadow: var(--crm-raised);
       --ink-gray-9: white;
@@ -233,10 +468,24 @@
   }
 }
 
+/* NumberCard labels and deltas share a surface with the glass reflection. */
+:root:is(.crm-palette-jaavalo, .crm-palette-perhoskalat, .crm-palette-vastavalo) {
+  & .crm-metric {
+    --ink-red-7: var(--crm-danger);
+    --ink-green-7: #075136;
+  }
+  &[data-theme='dark'] .crm-metric { --ink-green-7: #bcf1cf; }
+  &:not([data-theme='dark']) .vgl-item:nth-child(4n) .crm-metric {
+    --crm-metric-paper: var(--palette-shadow);
+    --glass-wash: var(--glass-action-wash);
+  }
+}
+
 :root[data-crm-backdrop='artwork']:not([data-theme='dark']) {
   --crm-backdrop: linear-gradient(110deg,
     color-mix(in srgb, var(--surface-base) 40%, transparent),
     color-mix(in srgb, var(--surface-base) 13%, transparent)), var(--crm-artwork);
+  --crm-list-face: color-mix(in srgb, var(--surface-base) 90%, transparent);
   --crm-panel: color-mix(in srgb, var(--surface-base) 66%, transparent);
   --crm-glass: color-mix(in srgb, var(--surface-base) 84%, transparent);
 }
@@ -248,10 +497,55 @@
   /* Studio's neutral paper picks up the current accent. */
   background-blend-mode: var(--crm-artwork-blend, normal, multiply);
 }
-:root:is([data-crm-backdrop='artwork'], .crm-palette-shu, .crm-palette-kintsugi, .crm-palette-aizome):not([data-theme='dark'], [data-crm-backdrop='original'])
+:root:is([data-crm-backdrop='artwork'], .crm-themed-palette):not([data-theme='dark'], [data-crm-backdrop='original'])
   .crm-theme-shell > :has(> [data-slot='sidebar']) > [data-slot='sidebar'] {
   --surface-sidebar: transparent;
 }
-:root[data-crm-backdrop='artwork']:not([data-theme='dark']) .crm-list-row:not(.bg-surface-gray-2):not(:hover) {
-  background-color: color-mix(in srgb, var(--surface-base) 90%, transparent);
+
+/* Keep the linen folds centered. The glass canvas supplies part of the shade. */
+:root.crm-palette-pellava[data-crm-backdrop='artwork'] {
+  --crm-night-scene: linear-gradient(130deg,
+    color-mix(in srgb, var(--palette-ink) 68%, transparent),
+    color-mix(in srgb, var(--palette-ink) var(--crm-night-shade, 58%), transparent) 80%),
+    var(--crm-artwork) center / cover no-repeat;
+  &[data-crm-surface='glass'] { --crm-night-shade: 34%; }
+  &:not([data-theme='dark']) .crm-theme-shell { background-position: center; }
+}
+
+/* Leave space above the jellyfish and dolphin for the list toolbar. */
+@media (min-aspect-ratio: 1/1) {
+  .crm-palette-jaavalo { --crm-photo-frame: center top / max(100%, 166vh) auto; }
+  .crm-palette-vastavalo { --crm-photo-frame: 25% top / max(100%, min(225vh, 150vw)) auto; }
+}
+
+:root:is(
+  .crm-palette-fuji, .crm-palette-earth, .crm-palette-orion, .crm-palette-saturn,
+  .crm-palette-jaavalo, .crm-palette-perhoskalat, .crm-palette-vastavalo
+)[data-crm-backdrop='artwork'] {
+  /* Glass already shades the photograph, so it needs less of the dark overlay. */
+  --crm-scene: var(--crm-artwork) var(--crm-photo-frame, center / cover) no-repeat black;
+  --crm-night-scene: linear-gradient(130deg,
+    color-mix(in srgb, var(--palette-ink) 56%, transparent),
+    color-mix(in srgb, var(--palette-ink) var(--crm-night-shade, 48%), transparent) 80%), var(--crm-scene);
+  &[data-crm-surface='glass'] {
+    --crm-night-shade: 14%;
+  }
+  &:not([data-theme='dark']) .crm-theme-shell {
+    background: linear-gradient(115deg,
+      color-mix(in srgb, var(--palette-paper) 58%, transparent),
+      color-mix(in srgb, var(--palette-sand) 34%, transparent)), var(--crm-scene);
+  }
+}
+
+/* The illustrated palettes also offer their scene on the standard dark canvas. */
+:root.crm-illustrated-palette[data-theme='dark'][data-crm-surface='standard'] {
+  & .crm-backdrop-picker { display: block; }
+  &[data-crm-backdrop='artwork'] .crm-theme-main {
+    background: var(--crm-night-scene, linear-gradient(115deg,
+      color-mix(in srgb, var(--surface-base) 78%, transparent),
+      color-mix(in srgb, var(--surface-base) 88%, transparent)), var(--crm-artwork) center / cover);
+  }
+  &[data-crm-backdrop='light'] .crm-theme-main {
+    background: linear-gradient(115deg, var(--surface-elevation-1), var(--surface-base));
+  }
 }

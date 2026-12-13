@@ -1,3 +1,4 @@
+<!-- fund: mark quick filters for the appearance extension -->
 <template>
   <div
     v-if="isMobileView"
@@ -6,7 +7,7 @@
     <div class="flex flex-col gap-2">
       <div class="flex items-center justify-between gap-2">
         <FadedScrollableDiv
-          class="flex flex-1 items-center overflow-x-auto -ml-1 h-9"
+          class="crm-quick-filters flex flex-1 items-center overflow-x-auto -ml-1 h-9"
           orientation="horizontal"
         >
           <div
@@ -160,7 +161,7 @@
   </div>
   <div v-else class="flex items-center justify-between gap-2 px-5 py-4">
     <FadedScrollableDiv
-      class="flex flex-1 items-center overflow-x-auto -ml-1 h-9"
+      class="crm-quick-filters flex flex-1 items-center overflow-x-auto -ml-1 h-9"
       orientation="horizontal"
     >
       <div

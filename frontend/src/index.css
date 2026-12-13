@@ -2,6 +2,8 @@
 /* fund: CRM appearance and user-selectable typography. */
 @import './extensions/appearance/theme.css';
 @import './extensions/appearance/palettes.css';
+@import './extensions/appearance/glass.css';
+@import './extensions/appearance/studio.css';
 
 @layer components {
   .prose-f {

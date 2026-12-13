@@ -1,3 +1,4 @@
+<!-- fund: mark the trigger and popover body for themed surfaces -->
 <template>
   <Combobox v-model="selectedValue" nullable>
     <Popover
@@ -21,7 +22,7 @@
           <div class="w-full">
             <button
               :id="buttonId"
-              class="relative flex h-7 w-full items-center justify-between gap-2 rounded-4 px-2 py-1 transition-colors pr-7"
+              class="crm-autocomplete-trigger relative flex h-7 w-full items-center justify-between gap-2 rounded-4 px-2 py-1 transition-colors pr-7"
               :class="inputClasses"
               @click="() => !disabled && togglePopover()"
             >
@@ -52,6 +53,7 @@
       <template #default>
         <div>
           <div
+            data-slot="content-body"
             class="relative mt-1 rounded-6 bg-surface-elevation-2 text-base shadow-2xl max-w-[350px]"
           >
             <div class="relative px-1.5 pt-1.5">

@@ -1,3 +1,4 @@
+<!-- fund: lock layout editing for gallery samples -->
 <template>
   <div class="flex flex-col flex-1 text-base">
     <div v-if="label" class="mb-1.5 text-sm text-ink-gray-5">
@@ -54,6 +55,7 @@
         </div>
         <div class="flex items-center justify-center w-12 shrink-0">
           <Button
+            v-if="!lockLayout"
             :tooltip="__('Edit Grid Fields')"
             class="rounded-4 !bg-surface-gray-2 border-0 !text-ink-gray-5"
             variant="outline"
@@ -433,6 +435,7 @@
                 :index="index"
                 :data="row"
                 :doctype="doctype"
+                :lockLayout="lockLayout"
                 :parentDoctype="parentDoctype"
                 :parentFieldname="parentFieldname"
               />
@@ -523,6 +526,7 @@ const props = defineProps({
   doctype: { type: String, required: true },
   parentDoctype: { type: String, required: true },
   parentFieldname: { type: String, required: true },
+  lockLayout: Boolean,
   overrides: { type: Object, default: () => ({}) },
 })
 
