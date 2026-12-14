@@ -73,6 +73,7 @@
         class="mx-2 h-px border-t border-outline-elevation-2"
       />
     </div>
+    <AttachmentPreviewDialog v-model="preview" /><!-- fund: text and images open in a dialog -->
   </div>
 </template>
 <script setup>
@@ -83,6 +84,8 @@ import { globalStore } from '@/stores/global'
 import { call } from 'frappe-ui'
 import TimelineTimestamp from '@/components/Activities/TimelineTimestamp.vue'
 import { convertSize, isImage } from '@/utils'
+import { ref } from 'vue' // fund: attachment preview
+import AttachmentPreviewDialog, { canPreview } from '@/extensions/AttachmentPreviewDialog.vue' // fund: attachment preview
 
 defineProps({
   attachments: { type: Array, default: () => [] },
@@ -92,7 +95,10 @@ const emit = defineEmits(['reload'])
 
 const { $dialog } = globalStore()
 
+const preview = ref(null) // fund: the attachment open in the preview dialog
+
 function openFile(attachment) {
+  if (canPreview(attachment.file_name)) return (preview.value = attachment) // fund: as components/AttachmentItem.vue
   window.open(attachment.file_url, '_blank')
 }
 

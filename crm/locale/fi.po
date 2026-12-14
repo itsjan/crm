@@ -12305,3 +12305,7 @@ msgstr "Vedenpinta"
 
 msgid "Brushed steel"
 msgstr "Harjattu teräs"
+
+#: frontend/src/extensions/AttachmentPreviewDialog.vue
+msgid "Maximize"
+msgstr "Suurenna"
