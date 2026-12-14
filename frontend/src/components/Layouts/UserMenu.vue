@@ -22,6 +22,7 @@
 </template>
 
 <script setup>
+import { useRouter } from 'vue-router' // fund: component library
 import AvailabilityDot from '@/components/AvailabilityDot.vue'
 import UserAvatar from '@/components/UserAvatar.vue'
 import { availabilityStore } from '@/stores/availability'
@@ -40,7 +41,8 @@ defineProps({
 })
 
 const { logout } = sessionStore()
-const { getUser } = usersStore()
+const { getUser, isAdmin } = usersStore()
+const router = useRouter() // fund: component library
 const { colorScheme, setColorScheme } = useColorScheme()
 const availability = availabilityStore()
 
@@ -55,6 +57,13 @@ const menu = computed(() =>
         icon: 'lucide-circle-user',
         onClick: openProfileSettings,
         condition: () => !isMobileView.value,
+      },
+      // fund: match the desktop settings entry and the route guard.
+      {
+        label: __('Component library'),
+        icon: 'lucide-layers',
+        onClick: () => router.push({ name: 'Component Gallery' }),
+        condition: () => !isMobileView.value && isAdmin(),
       },
       themeRow(),
       availabilityRow(),

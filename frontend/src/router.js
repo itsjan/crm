@@ -131,6 +131,13 @@ const routes = [
     name: 'Setup',
     component: () => import('@/pages/Setup.vue'),
   },
+  // fund: load the component library only after the user store is ready.
+  {
+    path: '/components',
+    name: 'Component Gallery',
+    beforeEnter: () => usersStore().isAdmin() || { name: 'Home' },
+    component: () => import('@/extensions/component-library/Gallery.vue'),
+  },
   {
     path: '/:invalidpath',
     name: 'Invalid Page',

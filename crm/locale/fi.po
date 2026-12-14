@@ -12305,3 +12305,6 @@ msgstr "Vedenpinta"
 
 msgid "Brushed steel"
 msgstr "Harjattu teräs"
+
+msgid "Component library"
+msgstr "Komponenttikirjasto"
