@@ -603,6 +603,7 @@ const field = computed(() => {
     ...field,
     filters: parseLinkFilters(field.link_filters),
     placeholder: field.placeholder || field.label,
+    description: field.description && __(field.description), // fund: help texts translated, as the checkbox's own
     display_via_depends_on: displayViaDependsOn,
     mandatory_via_depends_on: evaluateDependsOnValue(
       field.mandatory_depends_on,
