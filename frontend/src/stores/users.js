@@ -76,8 +76,8 @@ export const usersStore = defineStore('crm-users', () => {
   }
 
   // Coalesced on-demand resolver. Used when getUser(email) is called for
-  // an email that the fast fetch did not cover and the background full
-  // fetch has not yet landed.
+  // an email that neither list covered (the full list leaves out disabled
+  // users, and for a non-System-Manager every non-CRM user).
   const pendingResolves = new Set()
   let flushScheduled = false
 
@@ -122,11 +122,8 @@ export const usersStore = defineStore('crm-users', () => {
         user_image: null,
         role: null,
       }
-      // Try to upgrade the stub via a batched fetch unless the full list
-      // has already arrived.
-      if (!usersFull.data) {
-        queueResolve(email)
-      }
+      // Upgrade the stub via a batched fetch, also after the full list.
+      queueResolve(email) // fund: a user the lists leave out, such as an agent
     }
     return usersByName[email]
   }
