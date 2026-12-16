@@ -42,7 +42,7 @@
     <div class="crm-record crm-linked-record flex min-h-0 flex-1 flex-col overflow-y-auto md:flex-row md:overflow-hidden">
       <!-- The panel with its rail; the round button on its inner edge collapses and expands it. -->
       <div
-        class="group/panel relative flex shrink-0 flex-col md:h-full md:flex-row"
+        class="crm-record-side group/panel relative flex shrink-0 flex-col md:h-full md:flex-row"
         :class="{ 'md:order-last': activityLayout }"
       >
       <!-- A collapsed panel keeps a rail on its side, like the CRM's sidebar. -->
