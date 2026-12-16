@@ -40,14 +40,21 @@
       </header>
     </LayoutHeader>
     <div class="crm-record crm-linked-record flex min-h-0 flex-1 flex-col overflow-y-auto md:flex-row md:overflow-hidden">
+      <!-- The panel with its rail; the round button on its inner edge collapses and expands it. -->
+      <div
+        class="group/panel relative flex shrink-0 flex-col md:h-full md:flex-row"
+        :class="{ 'md:order-last': activityLayout }"
+      >
       <!-- A collapsed panel keeps a rail on its side, like the CRM's sidebar. -->
       <div
         v-if="detailsCollapsed"
         class="crm-record-aside flex shrink-0 flex-col border-b p-2 md:h-full md:w-12 md:border-b-0"
-        :class="activityLayout ? 'md:order-last md:border-l' : 'md:border-r'"
+        :class="activityLayout ? 'md:border-l' : 'md:border-r'"
       >
         <RecordDetailsChart v-if="collection?.chart" :config="collection.chart" compact />
+        <!-- On a phone the rail is a row, expanded from this item. -->
         <SidebarItem
+          v-if="narrow"
           id="record-details-expand"
           class="md:mt-auto"
           :label="__('Expand')"
@@ -66,7 +73,7 @@
         v-show="!detailsCollapsed"
         :side="activityLayout ? 'right' : 'left'"
         class="crm-record-aside flex shrink-0 flex-col border-b md:h-full md:overflow-hidden md:border-b-0"
-        :class="activityLayout ? 'md:order-last md:border-l' : 'md:border-r'"
+        :class="activityLayout ? 'md:border-l' : 'md:border-r'"
       >
         <h1 class="truncate border-b px-5 py-4 text-xl-semibold" :title="title">
           {{ title }}
@@ -93,7 +100,8 @@
             {{ __('Loading...') }}
           </div>
         </div>
-        <div v-if="page.collapsible_details" class="mt-auto p-2">
+        <!-- On a phone the panel is a row above the page, collapsed from its foot. -->
+        <div v-if="page.collapsible_details && narrow" class="mt-auto p-2">
           <SidebarItem
             id="record-details-collapse"
             :label="__('Collapse')"
@@ -107,6 +115,13 @@
           </SidebarItem>
         </div>
       </component>
+      <PanelEdge
+        v-if="page.collapsible_details && !narrow"
+        :collapsed="detailsCollapsed"
+        :side="activityLayout ? 'left' : 'right'"
+        @toggle="toggleDetails"
+      />
+      </div>
       <div v-if="tabs.length || page.form_fields?.length || page.record_views?.doctype" class="flex min-w-0 flex-1 flex-col overflow-auto">
         <RecordCollection
           v-if="page.record_views?.doctype && !collectionTab"
@@ -234,6 +249,7 @@ import { getSettings } from '@/stores/settings'
 import { htmlToText, sanitizeHTML } from '@/utils'
 import { spriteIcon } from '@/utils/spriteIcon'
 import CollapseSidebar from './CollapseSidebar.vue'
+import PanelEdge from './PanelEdge.vue'
 import { call, createResource, Dialog, Breadcrumbs, SidebarItem, sidebarCollapsedKey, Tabs, usePageMeta } from 'frappe-ui'
 import { computed, defineAsyncComponent, nextTick, provide, ref, shallowRef, unref, watch } from 'vue'
 import { saveRecord } from './saveRecord'
@@ -277,8 +293,9 @@ const activityLayout = hasActivityLayout(props.page)
 // Only the composed tab bar can keep one panel mounted.
 const responsiveTabs = computed(() => pageTabs.length || (activityLayout && window.responsive_record_tabs))
 const narrow = useMediaQuery('(max-width: 767px)')
+// `collapsible_details: "open"` opens the panel expanded until the user collapses it; `true` collapsed.
 const detailsCollapsed = props.page.collapsible_details
-  ? useStorage(`crm:record-details:${props.page.doctype}:collapsed`, true)
+  ? useStorage(`crm:record-details:${props.page.doctype}:collapsed`, props.page.collapsible_details !== 'open')
   : ref(false)
 // The panel's Collapse and Expand are the CRM sidebar's: SidebarItem shows the rail's
 // control as an icon with its label as a tooltip. On a phone the rail is a row.
