@@ -1,5 +1,6 @@
 import { call } from 'frappe-ui'
 import { reactive, ref } from 'vue'
+import { noteLinkedDocs } from '@/extensions/pages' // fund: notes of the apps' record pages
 
 export interface NoteRef {
   name: string
@@ -43,7 +44,7 @@ const linkedDocs: Record<LinkedDoctype, LinkedDoc> = {
 const linkedTitles = reactive<Record<string, string>>({})
 
 function linkedDoc(note?: NoteRef | null): LinkedDoc | undefined {
-  return linkedDocs[note?.reference_doctype as LinkedDoctype]
+  return ({ ...linkedDocs, ...noteLinkedDocs() } as Record<string, LinkedDoc>)[note?.reference_doctype as string] // fund: and the apps' record pages
 }
 
 function openNote(
@@ -60,7 +61,7 @@ function noteLink(name: string): string {
 }
 
 async function loadLinkedTitles(notes?: NoteRef[] | null) {
-  for (const [doctype, { titleField }] of Object.entries(linkedDocs)) {
+  for (const [doctype, { titleField }] of Object.entries({ ...linkedDocs, ...noteLinkedDocs() } as Record<string, LinkedDoc>)) { // fund: and the apps' record pages
     const names = [
       ...new Set(
         (notes || [])

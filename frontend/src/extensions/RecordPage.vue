@@ -276,6 +276,7 @@ import Activities from '@/components/Activities/Activities.vue'
 import { activityLayout as hasActivityLayout, newMenuTabs, pageActivityTabs } from './pageActivityTabs'
 import { useRecordTab } from '@/extensions/useRecordTab'
 import { chooseRecordTab, hashNamesTab } from './chooseRecordTab'
+import { parseActivityHash } from '@/utils/activityHash'
 import { linkedTabs } from './linkedTabs'
 import { getParentPage, getRecordRoute } from './pages'
 // Fetched only when a page's editor supplies a chart.
@@ -460,6 +461,19 @@ const activeTab = pageTabs.length
 const actionTabs = computed(() => newMenuTabs(props.page, tabs.value.map((tab) => tab.value)))
 const activeLinkedTab = computed(() => tabs.value.find((tab) => tab.value === activeTab.value))
 const collectionShown = computed(() => !collectionTab || activeTab.value === collectionTab)
+
+// A page without declared tabs opens the tab its address hash names when the hash changes,
+// as a note's link back to its record does (`#notes`), and otherwise keeps the remembered tab.
+if (!pageTabs.length) {
+  watch(
+    [() => route.hash, tabs],
+    () => {
+      const named = parseActivityHash(route.hash).tab
+      if (tabs.value.some((tab) => tab.value === named)) rememberedTab.value = named
+    },
+    { immediate: true },
+  )
+}
 
 if (pageTabs.length) {
   watch(

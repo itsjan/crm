@@ -45,7 +45,9 @@
             </button>
             <a v-if="row.url" :href="row.url" target="_blank" rel="noopener noreferrer"
               class="relative truncate text-base-medium underline" :title="row.title"
-              @click="selectedKey = row.key">{{ row.title }}</a>
+              @click="openRow(row, $event)">{{ row.title }}</a>
+            <button v-else-if="row.note" type="button" class="relative truncate text-left text-base-medium underline"
+              :title="row.title" @click="openRow(row, $event)">{{ row.title }}</button>
             <span v-else class="truncate text-base-medium" :title="row.title">{{ row.title }}</span>
           </ListCell>
           <ListCell><span class="truncate" :title="row.type">{{ row.type }}</span></ListCell>
@@ -82,6 +84,7 @@
       </p>
     </template>
     <p v-else class="text-ink-gray-5">{{ __('No evidence or attachments yet.') }}</p>
+    <AttachmentPreviewDialog v-model="preview" />
     <AttachmentMetadataDialog v-if="editing" :row="editing" :parent="docname" :methods="linked.attachments"
       @close="closeMetadata" @saved="refreshMetadata" />
     <FilesUploader v-if="upload" v-model="upload" :doctype="linked.parent_doctype" :docname="docname"
@@ -99,6 +102,8 @@ import { Button, call } from 'frappe-ui'
 import FilesUploader from '@/components/FilesUploader/FilesUploader.vue'
 import EditIcon from '@/components/Icons/EditIcon.vue'
 import AttachmentMetadataDialog from './AttachmentMetadataDialog.vue'
+import AttachmentPreviewDialog, { canPreview } from './AttachmentPreviewDialog.vue'
+import { useNoteView } from '@/composables/noteView'
 import { getRecordRoute } from './pages'
 
 const props = defineProps({
@@ -117,6 +122,19 @@ const columns = computed(() => [
 ])
 const editing = shallowRef(null)
 const section = ref(null)
+const preview = ref(null)
+const { openNote } = useNoteView()
+
+// A note opens in the CRM's note view; a text or an image file in the attachment preview, as on
+// the attachments tab (components/Activities/AttachmentArea.vue); another file, or a click with a
+// modifier key, opens in a new tab.
+function openRow(row, event) {
+  selectedKey.value = row.key
+  if (row.note) return openNote({ name: row.note })
+  if (event.metaKey || event.ctrlKey || event.shiftKey || !canPreview(row.file?.file_name)) return
+  event.preventDefault()
+  preview.value = row.file
+}
 
 function metadataLabel(row) {
   if (!row.records.length) return __('Add metadata')
@@ -162,6 +180,8 @@ const rows = computed(() =>
       type: [...new Set(types)].join(', ') || __('File'),
       review: [...new Set(statuses)].join(', ') || '—',
       url: fileLink(file?.file_url),
+      // Evidence whose source is a note of the record has no file; it opens the note.
+      note: !file && records[0]?.reference_doctype === 'FCRM Note' ? records[0].reference_name : null,
       file,
       records,
     }
