@@ -12,6 +12,8 @@
 //       # optional: in the creation dialog, the picker of the field `deal` offers only
 //       # records whose field `organization` is the page's record
 //       "add_filters": {"deal": "organization"},
+//       # optional: the order of the rows, newest first without it
+//       "order_by": "sequence asc, creation asc",
 //   }]
 //
 // `get_boot` (crm/www/crm.py) passes the hook to the page as `window.linked_tabs`.
@@ -39,7 +41,7 @@ export function linkedTabs(parentDoctype, docname) {
         cache: ['linkedTab', t.doctype, docname],
         fields: ['name', ...t.columns],
         filters: { [t.link_field]: docname },
-        orderBy: 'creation desc',
+        orderBy: t.order_by || 'creation desc',
         // the count on the tab is the number of rows fetched
         pageLength: 100,
         auto: true,
