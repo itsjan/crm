@@ -78,11 +78,24 @@ const fields = computed(() =>
   ),
 )
 
+// A column as wide as its type needs, so the list fits without scrolling sideways; text takes
+// the rest. A field of another type keeps the old width.
+const typeWidths = {
+  Int: '5rem',
+  Check: '7rem',
+  Float: '7rem',
+  Date: '8rem',
+  Select: '8rem',
+  Currency: '9rem',
+}
+
 const columns = computed(() =>
   fields.value.map((df, i) => ({
     key: df.fieldname,
     label: __(df.label),
-    width: i === 0 ? '16rem' : '10rem',
+    width:
+      typeWidths[df.fieldtype] ||
+      (['Data', 'Link'].includes(df.fieldtype) ? 'minmax(12rem, 1fr)' : i === 0 ? '16rem' : '10rem'),
   })),
 )
 
