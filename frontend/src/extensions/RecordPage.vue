@@ -40,14 +40,31 @@
       </header>
     </LayoutHeader>
     <div class="crm-record crm-linked-record flex min-h-0 flex-1 flex-col overflow-y-auto md:flex-row md:overflow-hidden">
-      <!-- A collapsed panel keeps a rail on its side, like the CRM's sidebar. -->
+      <!-- The panel with its rail; the round button on its inner edge collapses and expands it. -->
+      <div
+        class="crm-record-side group/panel relative flex shrink-0 flex-col md:h-full md:flex-row"
+        :class="{ 'md:order-last': activityLayout }"
+      >
+      <!-- A collapsed panel keeps a rail on its side, like the CRM's sidebar; a click on it expands
+           the panel, as the edge button does for the keyboard. -->
       <div
         v-if="detailsCollapsed"
-        class="crm-record-aside flex shrink-0 flex-col border-b p-2 md:h-full md:w-12 md:border-b-0"
-        :class="activityLayout ? 'md:order-last md:border-l' : 'md:border-r'"
+        class="crm-record-aside flex shrink-0 flex-col border-b p-2 md:h-full md:w-12 md:cursor-pointer md:border-b-0"
+        :class="activityLayout ? 'md:border-l' : 'md:border-r'"
+        @click="narrow || toggleDetails()"
       >
         <RecordDetailsChart v-if="collection?.chart" :config="collection.chart" compact />
+        <div v-if="railItems.length" class="flex items-center gap-2 py-1 md:flex-col">
+          <Tooltip v-for="item in railItems" :key="item.fieldname" :text="item.text">
+            <div class="flex size-7 items-center justify-center" :aria-label="item.text" role="img">
+              <UserAvatar v-if="item.user" :user="item.user" size="sm" hideStatus />
+              <IndicatorIcon v-else :class="item.color" />
+            </div>
+          </Tooltip>
+        </div>
+        <!-- On a phone the rail is a row, expanded from this item. -->
         <SidebarItem
+          v-if="narrow"
           id="record-details-expand"
           class="md:mt-auto"
           :label="__('Expand')"
@@ -66,7 +83,7 @@
         v-show="!detailsCollapsed"
         :side="activityLayout ? 'right' : 'left'"
         class="crm-record-aside flex shrink-0 flex-col border-b md:h-full md:overflow-hidden md:border-b-0"
-        :class="activityLayout ? 'md:order-last md:border-l' : 'md:border-r'"
+        :class="activityLayout ? 'md:border-l' : 'md:border-r'"
       >
         <h1 class="truncate border-b px-5 py-4 text-xl-semibold" :title="title">
           {{ title }}
@@ -93,7 +110,8 @@
             {{ __('Loading...') }}
           </div>
         </div>
-        <div v-if="page.collapsible_details" class="mt-auto p-2">
+        <!-- On a phone the panel is a row above the page, collapsed from its foot. -->
+        <div v-if="page.collapsible_details && narrow" class="mt-auto p-2">
           <SidebarItem
             id="record-details-collapse"
             :label="__('Collapse')"
@@ -107,6 +125,13 @@
           </SidebarItem>
         </div>
       </component>
+      <PanelEdge
+        v-if="page.collapsible_details && !narrow"
+        :collapsed="detailsCollapsed"
+        :side="activityLayout ? 'left' : 'right'"
+        @toggle="toggleDetails"
+      />
+      </div>
       <div v-if="tabs.length || page.form_fields?.length || page.record_views?.doctype" class="flex min-w-0 flex-1 flex-col overflow-auto">
         <RecordCollection
           v-if="page.record_views?.doctype && !collectionTab"
@@ -231,10 +256,14 @@ import { useRoute, useRouter } from 'vue-router'
 import { useDocument, markDocumentAsDeleted, unmarkDocumentAsDeleted, expireDeletionMarker } from '@/data/document'
 import { getMeta } from '@/stores/meta'
 import { getSettings } from '@/stores/settings'
-import { htmlToText, sanitizeHTML } from '@/utils'
+import { htmlToText, parseColor, sanitizeHTML } from '@/utils'
+import IndicatorIcon from '@/components/Icons/IndicatorIcon.vue'
+import UserAvatar from '@/components/UserAvatar.vue'
+import { usersStore } from '@/stores/users'
 import { spriteIcon } from '@/utils/spriteIcon'
 import CollapseSidebar from './CollapseSidebar.vue'
-import { call, createResource, Dialog, Breadcrumbs, SidebarItem, sidebarCollapsedKey, Tabs, usePageMeta } from 'frappe-ui'
+import PanelEdge from './PanelEdge.vue'
+import { call, createResource, Dialog, Breadcrumbs, SidebarItem, sidebarCollapsedKey, Tabs, Tooltip, usePageMeta } from 'frappe-ui'
 import { computed, defineAsyncComponent, nextTick, provide, ref, shallowRef, unref, watch } from 'vue'
 import { saveRecord } from './saveRecord'
 import RecordCollection from './RecordCollection.vue'
@@ -277,8 +306,9 @@ const activityLayout = hasActivityLayout(props.page)
 // Only the composed tab bar can keep one panel mounted.
 const responsiveTabs = computed(() => pageTabs.length || (activityLayout && window.responsive_record_tabs))
 const narrow = useMediaQuery('(max-width: 767px)')
+// `collapsible_details: "open"` opens the panel expanded until the user collapses it; `true` collapsed.
 const detailsCollapsed = props.page.collapsible_details
-  ? useStorage(`crm:record-details:${props.page.doctype}:collapsed`, true)
+  ? useStorage(`crm:record-details:${props.page.doctype}:collapsed`, props.page.collapsible_details !== 'open')
   : ref(false)
 // The panel's Collapse and Expand are the CRM sidebar's: SidebarItem shows the rail's
 // control as an icon with its label as a tooltip. On a phone the rail is a row.
@@ -298,6 +328,19 @@ const { brand } = getSettings()
 const { document, permissions } = useDocument(props.page.doctype, props.docname)
 const { doctypeMeta } = getMeta(props.page.doctype)
 const title = computed(() => document.doc?.[props.page.title_field] || props.docname)
+// The collapsed rail shows the page's `rail_fields`: a user as an avatar, another value as a
+// status dot coloured by the page's `status_colors` (the CRM's colour names, as for lead statuses).
+const { getUser } = usersStore()
+const railItems = computed(() =>
+  (props.page.rail_fields || []).flatMap((fieldname) => {
+    const value = document.doc?.[fieldname]
+    const field = doctypeMeta.value?.fields.find((field) => field.fieldname === fieldname)
+    if (!value || !field) return []
+    const user = field.fieldtype === 'Link' && field.options === 'User' ? value : null
+    const shown = user ? getUser(user)?.full_name || user : __(value)
+    return [{ fieldname, user, color: parseColor(props.page.status_colors?.[value] || 'gray'), text: `${__(field.label)}: ${shown}` }]
+  }),
+)
 
 const route = useRoute()
 const router = useRouter()

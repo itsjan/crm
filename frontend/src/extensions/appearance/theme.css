@@ -266,11 +266,14 @@ html:root .font-sans { font-family: var(--crm-body-family); }
   background: var(--crm-material);
   box-shadow: var(--crm-floating);
 }
+/* A record page of ours keeps its panel and the panel's rail in one side box, which takes the cap. */
+:root:not([data-theme='dark']) .crm-record-side { max-width: 52%; }
+:root:not([data-theme='dark']) .crm-record-side > .crm-record-aside { max-width: 100%; }
 :root:not([data-theme='dark']) .crm-record-aside > .border-b {
   border-bottom-color: var(--crm-record-divider);
 }
 @media (max-width: 767px) {
-  :root:not([data-theme='dark']) .crm-linked-record > .crm-record-aside { max-width: 100%; }
+  :root:not([data-theme='dark']) .crm-linked-record > :is(.crm-record-aside, .crm-record-side) { max-width: 100%; }
 }
 :root:not([data-theme='dark']) .crm-record-aside .text-3xl-medium,
 :root:not([data-theme='dark']) .crm-empty-state .text-lg-medium {
