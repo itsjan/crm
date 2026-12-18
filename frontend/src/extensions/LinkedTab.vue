@@ -65,7 +65,7 @@ const props = defineProps({
 })
 
 const linked = props.tab.linked
-const { doctypeMeta } = getMeta(linked.doctype)
+const { doctypeMeta, getFormattedCurrency, getFloatWithPrecision } = getMeta(linked.doctype)
 const { getUser } = usersStore()
 
 const fields = computed(() =>
@@ -86,12 +86,18 @@ const columns = computed(() =>
   })),
 )
 
-function display(df, value) {
+// Values as the CRM's own lists show them: amounts and numbers with the field's precision
+// and currency (stores/meta.js), a check as Yes or nothing.
+function display(df, doc) {
+  const value = doc[df.fieldname]
   if (!value) return ''
   if (df.fieldtype === 'Link' && df.options === 'User')
     return getUser(value).full_name
   if (df.fieldtype === 'Date') return formatDate(value, '', true)
   if (df.fieldtype === 'Select') return __(value)
+  if (df.fieldtype === 'Check') return __('Yes')
+  if (df.fieldtype === 'Currency') return getFormattedCurrency(df.fieldname, doc)
+  if (df.fieldtype === 'Float') return getFloatWithPrecision(df.fieldname, doc)
   return value
 }
 
@@ -99,7 +105,7 @@ const rows = computed(() =>
   (linked.list.data || []).map((doc) => ({
     name: doc.name,
     ...Object.fromEntries(
-      fields.value.map((df) => [df.fieldname, display(df, doc[df.fieldname])]),
+      fields.value.map((df) => [df.fieldname, display(df, doc)]),
     ),
   })),
 )
