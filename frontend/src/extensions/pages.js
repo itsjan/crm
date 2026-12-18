@@ -24,6 +24,22 @@ export function getRecordRoute(doctype, docname) {
   if (page) return { name: page.name, params: { [page.param]: docname } }
 }
 
+// A note of an app's record page links back to it in the CRM's note view, as a lead's or a
+// deal's note does (composables/noteView.ts); the title comes from the page's title field.
+export function noteLinkedDocs() {
+  return Object.fromEntries(
+    (window.pages || []).map((page) => [
+      page.doctype,
+      {
+        label: __(page.label_singular || page.label),
+        route: page.doctype,
+        param: 'docname',
+        titleField: page.title_field || 'name',
+      },
+    ]),
+  )
+}
+
 export function getParentPage(doctype) {
   return getRegisteredPage(doctype) || nativePages[doctype]
 }
