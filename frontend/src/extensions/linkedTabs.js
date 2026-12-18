@@ -14,6 +14,8 @@
 //       "add_filters": {"deal": "organization"},
 //       # optional: the order of the rows, newest first without it
 //       "order_by": "sequence asc, creation asc",
+//       # optional: shorter column headings, by field
+//       "column_labels": {"is_rd": "R&D"},
 //   }]
 //
 // `get_boot` (crm/www/crm.py) passes the hook to the page as `window.linked_tabs`.

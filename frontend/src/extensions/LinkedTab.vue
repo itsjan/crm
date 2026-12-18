@@ -81,26 +81,27 @@ const fields = computed(() =>
 // A column as wide as its type needs, so the list fits without scrolling sideways; text takes
 // the rest. A field of another type keeps the old width.
 const typeWidths = {
-  Int: '5rem',
-  Check: '7rem',
-  Float: '7rem',
-  Date: '8rem',
-  Select: '8rem',
-  Currency: '9rem',
+  Int: '4rem',
+  Check: '5rem',
+  Float: '6rem',
+  Date: '7rem',
+  Select: '7rem',
+  Currency: '8rem',
 }
 
 const columns = computed(() =>
   fields.value.map((df, i) => ({
     key: df.fieldname,
-    label: __(df.label),
+    // a short heading the hook may give a column, e.g. "R&D" for a long checkbox label
+    label: __(linked.column_labels?.[df.fieldname] || df.label),
     width:
       typeWidths[df.fieldtype] ||
-      (['Data', 'Link'].includes(df.fieldtype) ? 'minmax(12rem, 1fr)' : i === 0 ? '16rem' : '10rem'),
+      (['Data', 'Link'].includes(df.fieldtype) ? 'minmax(10rem, 1fr)' : i === 0 ? '16rem' : '10rem'),
   })),
 )
 
 // Values as the CRM's own lists show them: amounts and numbers with the field's precision
-// and currency (stores/meta.js), a check as Yes or nothing.
+// and currency (stores/meta.js), a check as a check mark or nothing.
 function display(df, doc) {
   const value = doc[df.fieldname]
   if (!value) return ''
@@ -108,7 +109,7 @@ function display(df, doc) {
     return getUser(value).full_name
   if (df.fieldtype === 'Date') return formatDate(value, '', true)
   if (df.fieldtype === 'Select') return __(value)
-  if (df.fieldtype === 'Check') return __('Yes')
+  if (df.fieldtype === 'Check') return '✓'
   if (df.fieldtype === 'Currency') return getFormattedCurrency(df.fieldname, doc)
   if (df.fieldtype === 'Float') return getFloatWithPrecision(df.fieldname, doc)
   return value
