@@ -109,6 +109,7 @@ def get_boot():
 			"linked_tabs": frappe.get_hooks("crm_linked_tabs"),
 			"responsive_record_tabs": cint(frappe.conf.get("crm_responsive_record_tabs")),
 			"pages": frappe.get_hooks("crm_pages"),
+			"read_pages": get_read_pages(),
 		}
 	)
 
@@ -156,3 +157,15 @@ def is_insights_installed() -> bool:
 
 def get_default_route():
 	return "/crm"
+
+
+def get_read_pages():
+	"""App providers only. Each provider also authorizes its own list and detail requests."""
+	pages = []
+	for provider in frappe.get_hooks("crm_read_pages"):
+		try:
+			if page := frappe.get_attr(provider)():
+				pages.append(page)
+		except Exception:
+			frappe.log_error(title="CRM read page unavailable")
+	return pages

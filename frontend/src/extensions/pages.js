@@ -45,6 +45,23 @@ export function getParentPage(doctype) {
 }
 
 export function registerRecordPages(router) {
+  for (const page of window.read_pages || []) {
+    const component = () => import('./ReadPage.vue')
+    router.addRoute({
+      path: '/' + page.route + '/view',
+      name: page.label,
+      meta: { viewKey: page.route + "-list" },
+      component,
+      props: { page },
+    })
+    router.addRoute({
+      path: '/' + page.route + '/:record',
+      name: page.route + '-detail',
+      component,
+      props: { page },
+    })
+  }
+
   for (const page of window.pages || []) {
     router.addRoute({
       path: '/' + page.route + '/view/:viewType(list)?',
@@ -62,11 +79,12 @@ export function registerRecordPages(router) {
 }
 
 export function getRegisteredNavigationItems() {
-  return (window.pages || [])
-    .filter((page) => page.sidebar)
-    .map((page) => ({
-      label: page.label,
-      icon: page.icon || FileTextIcon,
-      route: page.label,
-    }))
+  return [
+    ...(window.pages || []).filter((page) => page.sidebar),
+    ...(window.read_pages || []),
+  ].map((page) => ({
+    label: page.label,
+    icon: page.icon || FileTextIcon,
+    route: page.label,
+  }))
 }
